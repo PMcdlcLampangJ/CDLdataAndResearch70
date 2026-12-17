@@ -7,6 +7,7 @@
 
 <!--
   เวอร์ชัน
+  v4  17 ธ.ค. 2569  เพิ่มยอดผู้เข้าชม เก็บใน Google Sheets ของศูนย์ฯ ยอดไม่เริ่มใหม่เมื่อเปลี่ยนเวอร์ชัน
   v3  17 ธ.ค. 2569  ภาพประกอบโคก หนอง นา ปุ่มงานวิจัย PAR70 ที่เด่นขึ้น และปรับขนาดตัวอักษรบนมือถือ
   v2  17 ธ.ค. 2569  เพิ่มลิงก์งานวิจัย PAR70 ด้านเครือข่ายการพัฒนาดินในแถบด้านบน
   v1  17 ธ.ค. 2569  แผนที่ 8 จังหวัด รายอำเภอ และการเชื่อม Google Drive
@@ -18,6 +19,7 @@
    1) DRIVE_URL  วางลิงก์เว็บแอปของ Google Apps Script ระหว่างเครื่องหมาย ' '
       (วิธีสร้างลิงก์อยู่ในปุ่ม "แหล่งข้อมูล" มุมขวาบนของหน้าเว็บ)
       เมื่อใส่แล้ว ทุกคนที่เปิดไฟล์นี้จะเห็นข้อมูลจากโฟลเดอร์ Google Drive
+      และยอดผู้เข้าชมจะเริ่มนับ ใช้ลิงก์เดิมในทุกเวอร์ชัน ยอดจะนับต่อเนื่อง
 
    2) BUILT_IN  ตัวเลขตั้งต้นที่ค้นได้จากข่าวและเว็บไซต์ราชการ
       จังหวัดใดมีข้อมูลจาก Google Drive แล้ว ตัวเลขชุดนี้ของจังหวัดนั้นจะไม่ถูกใช้
@@ -65,6 +67,16 @@ h1,h2,h3,p,ol,ul{margin:0}
 .top{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:24px;height:236px;padding:18px 32px;background:linear-gradient(#16304A 0,#1F4C66 42%,#5E95A0 74%);color:#fff;overflow:hidden}
 .scene{position:absolute;left:0;bottom:0;width:100%;height:100%;display:block;pointer-events:none}
 .brand,.nav{position:relative;z-index:1}
+.brand .seen{display:table;margin-top:7px;padding:2px 12px;border-radius:99px;background:rgba(22,48,74,.78);color:#fff;font-variant-numeric:tabular-nums}
+.brand .seen[hidden]{display:none}
+.views{flex:1 0 100%;display:flex;align-items:center;gap:18px;padding-bottom:20px;margin-bottom:8px;border-bottom:1px solid #45607A}
+.views svg{width:48px;height:48px;flex:none}
+.views dl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 34px;margin:0}
+.views dl div{display:flex;align-items:baseline;gap:9px}
+.views dt{font-size:16px}.views dd{margin:0;color:#fff;font-size:16px}
+.views dd b{font:400 30px/1.3 var(--disp);font-variant-numeric:tabular-nums}
+.views dl div+div dd b{font-size:22px}
+.views button{background:none;border:0;padding:6px 0;color:#fff;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .par{display:flex;align-items:center;gap:14px;padding:9px 22px 9px 12px;background:#F6BE3B;color:var(--ink);border-radius:12px;box-shadow:0 6px 0 var(--soil);text-decoration:none;line-height:1.45;font-size:15px;transition:transform .12s,box-shadow .12s}
 .par b{display:block;font:400 22px/1.4 var(--disp)}
 .par .pic{width:56px;height:56px;flex:none}
@@ -220,7 +232,7 @@ code{font-size:.94em;background:var(--mist);padding:1px 5px;border-radius:4px;ov
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#/"><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><span>กรมการพัฒนาชุมชน กระทรวงมหาดไทย</span></a>
+  <a class="brand" href="#/"><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><span>กรมการพัฒนาชุมชน กระทรวงมหาดไทย</span><span class="seen" id="seen" hidden></span></a>
   <nav class="nav" aria-label="แถบเมนู">
     <a class="par" href="https://pmcdlclampangj.github.io/DashboardPAR70/" target="_blank" rel="noopener" title="งานวิจัย PAR70 ศูนย์ศึกษาและพัฒนาชุมชนลำปาง ด้านเครือข่ายการพัฒนาดิน (เปิดในแท็บใหม่)"><svg class="pic" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="iC"><circle cx="32" cy="32" r="30"/></clipPath><g clip-path="url(#iC)"><rect width="64" height="64" fill="#FFF8E4"/><path d="M0 36q16-5 32 0t32 0V64H0Z" fill="#5A3420"/><path d="M0 46q16-4 32 0t32 0V64H0Z" fill="#8C4A27"/><path d="M0 55q16-4 32 0t32 0V64H0Z" fill="#B87443"/></g><path d="M32 38V20" stroke="#3F7F38" stroke-width="3.6" stroke-linecap="round"/><path d="M32 25C31 14 22 11 13 12C14 22 22 27 32 25Z" fill="#5E9A48"/><path d="M32 20C33 10 41 6 50 7C50 17 42 23 32 20Z" fill="#7DB451"/><path d="M32 38v9M32 41l-7 6M32 41l7 6" stroke="#F0D6B0" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="32" cy="32" r="30" fill="none" stroke="#16304A" stroke-width="2.5"/></svg><span><b>งานวิจัย PAR70</b>ด้านเครือข่ายการพัฒนาดิน</span></a>
     <button class="srcbtn" id="openSrc" type="button">แหล่งข้อมูล<small id="srcState" aria-live="polite"></small></button>
@@ -257,7 +269,11 @@ code{font-size:.94em;background:var(--mist);padding:1px 5px;border-radius:4px;ov
 </section>
 
 <footer>
-  <p><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><br>เลขที่ 83 หมู่ 10 ถนนลำปาง–เชียงใหม่ ตำบลปงแสนทอง อำเภอเมืองลำปาง จังหวัดลำปาง 52100<br>โทรศัพท์ <a href="tel:054829768">054-829768</a> เว็บไซต์ <a href="https://training-lampang.cdd.go.th">training-lampang.cdd.go.th</a><br>เวอร์ชัน 3 ปรับปรุง 17 ธ.ค. 2569</p>
+  <div class="views" id="views">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="15" r="8" fill="#F6BE3B"/><path d="M2 42c0-11 6-17 15-17s15 6 15 17z" fill="#F6BE3B"/><circle cx="34" cy="18" r="6.5" fill="#ACCB7B"/><path d="M35 42c0-8-2-12-5-15 9-2 16 4 16 15z" fill="#ACCB7B"/></svg>
+    <div id="viewsTx"></div>
+  </div>
+  <p><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><br>เลขที่ 83 หมู่ 10 ถนนลำปาง–เชียงใหม่ ตำบลปงแสนทอง อำเภอเมืองลำปาง จังหวัดลำปาง 52100<br>โทรศัพท์ <a href="tel:054829768">054-829768</a> เว็บไซต์ <a href="https://training-lampang.cdd.go.th">training-lampang.cdd.go.th</a><br>เวอร์ชัน 4 ปรับปรุง 17 ธ.ค. 2569</p>
   <p>CLM คือพื้นที่เรียนรู้ชุมชนต้นแบบระดับตำบล ขนาด 10–15 ไร่ ส่วน HLM คือพื้นที่ครัวเรือนต้นแบบ ขนาด 1 ไร่ หรือ 3 ไร่<br>ขอบเขตจังหวัดและอำเภอจาก <a href="https://github.com/chingchai/OpenGISData-Thailand">OpenGISData-Thailand</a> (CC BY 4.0) ปรับเส้นให้เรียบเพื่อแสดงผล ไม่ใช้อ้างอิงแนวเขต</p>
 </footer>
 
@@ -268,8 +284,8 @@ code{font-size:.94em;background:var(--mist);padding:1px 5px;border-radius:4px;ov
   <h2 id="srcT">แหล่งข้อมูล</h2>
   <p id="msg"></p>
 
-  <h3>ดึงข้อมูลจากโฟลเดอร์ Google Drive</h3>
-  <p>วางไฟล์ Google Sheets, Excel (.xlsx) หรือ CSV ไว้ในโฟลเดอร์เดียวกัน หน้านี้จะอ่านทุกไฟล์ให้ทุกครั้งที่เปิด</p>
+  <h3>เชื่อม Google Drive และนับยอดผู้เข้าชม</h3>
+  <p>วางไฟล์ Google Sheets, Excel (.xlsx) หรือ CSV ไว้ในโฟลเดอร์เดียวกัน หน้านี้จะอ่านทุกไฟล์ให้ทุกครั้งที่เปิด ลิงก์เดียวกันนี้ใช้นับยอดผู้เข้าชมด้วย</p>
   <form class="field" id="urlForm"><input id="url" type="url" aria-label="ลิงก์เว็บแอป" placeholder="https://script.google.com/macros/s/…/exec"><button class="btn main">เชื่อมต่อ</button></form>
   <div class="acts"><button class="btn" type="button" id="reload">ดึงข้อมูลใหม่</button><button class="btn" type="button" id="unlink">เลิกเชื่อมต่อ</button></div>
 
@@ -277,10 +293,13 @@ code{font-size:.94em;background:var(--mist);padding:1px 5px;border-radius:4px;ov
   <ol>
     <li>เปิด <a href="https://script.google.com/create" target="_blank" rel="noopener">script.google.com</a> ด้วยบัญชีที่เป็นเจ้าของโฟลเดอร์ ลบโค้ดเดิมออก แล้ววางโค้ดจากปุ่มนี้ <button class="btn" type="button" id="copy">คัดลอกโค้ด</button></li>
     <li>แก้บรรทัด <code>FOLDER_ID</code> เป็นรหัสโฟลเดอร์ ซึ่งคือส่วนท้ายของลิงก์โฟลเดอร์หลังคำว่า <code>folders/</code></li>
-    <li>กด Deploy &gt; New deployment เลือกชนิด Web app ตั้ง Execute as เป็น <b>Me</b> และ Who has access เป็น <b>Anyone</b> แล้วกดอนุญาตสิทธิ์</li>
+    <li>เลือกฟังก์ชัน <code>setup</code> แล้วกด Run หนึ่งครั้งและอนุญาตสิทธิ์ ระบบจะสร้างไฟล์เก็บยอดผู้เข้าชมในโฟลเดอร์</li>
+    <li>กด Deploy &gt; New deployment เลือกชนิด Web app ตั้ง Execute as เป็น <b>Me</b> และ Who has access เป็น <b>Anyone</b></li>
     <li>คัดลอกลิงก์ที่ลงท้ายด้วย <code>/exec</code> มาวางในช่องด้านบน</li>
     <li>ลิงก์ที่วางตรงนี้จำไว้เฉพาะเบราว์เซอร์เครื่องนี้ หากต้องการให้ทุกคนเห็น ให้เปิดไฟล์ HTML ด้วย Notepad แล้วใส่ลิงก์ที่บรรทัด <code>var DRIVE_URL = '';</code></li>
   </ol>
+  <p class="note"><b>ถ้าเคยสร้างลิงก์จากเวอร์ชันก่อนแล้ว</b> วางโค้ดใหม่ทับของเดิม ใส่ FOLDER_ID กด Run ที่ <code>setup</code> จากนั้นไปที่ Deploy &gt; Manage deployments กดรูปดินสอ เลือก New version แล้วกด Deploy ลิงก์เดิมจะใช้ต่อได้</p>
+  <p class="note"><b>ยอดผู้เข้าชม</b> นับหนึ่งครั้งต่อเบราว์เซอร์ใน 30 นาที การกดโหลดซ้ำจึงไม่เพิ่มยอด เก็บเฉพาะวันที่และจำนวนครั้ง ไม่เก็บข้อมูลส่วนบุคคล ดูยอดรายวันได้ในไฟล์ "สถิติผู้เข้าชม แผนที่โคกหนองนา"</p>
   <p class="note">ตัวโฟลเดอร์ไม่ต้องเปิดแชร์ แต่ผู้ที่มีลิงก์เว็บแอปจะอ่านคอลัมน์ที่หน้านี้ใช้ได้ เช่น ตำบล หมู่บ้าน และชื่อแปลง ส่วนคอลัมน์อื่น เช่น เบอร์โทรหรือเลขบัตรประชาชน โค้ดจะไม่ส่งออกมา</p>
 
   <h3>ลองเปิดไฟล์จากเครื่องนี้</h3>
@@ -292,7 +311,22 @@ code{font-size:.94em;background:var(--mist);padding:1px 5px;border-radius:4px;ov
 // รหัสคือส่วนท้ายของลิงก์โฟลเดอร์ https://drive.google.com/drive/folders/รหัสอยู่ตรงนี้
 var FOLDER_ID = 'ใส่รหัสโฟลเดอร์ที่นี่';
 
-function doGet() {
+// ไฟล์เก็บยอดเข้าชม สร้างให้อัตโนมัติในโฟลเดอร์เดียวกัน อย่าเปลี่ยนชื่อหรือลบไฟล์นี้
+var STATS_NAME = 'สถิติผู้เข้าชม แผนที่โคกหนองนา';
+
+// กด Run ฟังก์ชันนี้หนึ่งครั้งก่อน Deploy เพื่ออนุญาตสิทธิ์และสร้างไฟล์เก็บยอดเข้าชม
+function setup() {
+  Logger.log('พร้อมใช้งาน ยอดเข้าชมปัจจุบัน ' + countView(false).total + ' ครั้ง');
+}
+
+function doGet(e) {
+  var view = e && e.parameter && e.parameter.view;
+  if (view) {
+    var res;
+    try { res = { ok: true, views: countView(view === 'add') }; }
+    catch (err) { res = { ok: false, error: String((err && err.message) || err) }; }
+    return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
+  }
   var out = { ok: true, updated: new Date().toISOString(), files: [], skipped: [] };
   try {
     readFolder(DriveApp.getFolderById(FOLDER_ID), out);
@@ -302,11 +336,51 @@ function doGet() {
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
+// นับยอดเข้าชม เก็บเฉพาะวันที่กับจำนวนครั้ง ไม่เก็บข้อมูลส่วนบุคคล
+// ยอดรวมเก็บไว้ 2 ที่ (Google Sheets และตัวสคริปต์) และใช้ค่าที่มากกว่าเสมอ ยอดจึงไม่ลดลงแม้มีคนลบแถวโดยไม่ตั้งใจ
+function countView(add) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var sh = statsSheet(), props = PropertiesService.getScriptProperties();
+    var today = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd');
+    var last = sh.getLastRow(), rows = last > 1 ? sh.getRange(2, 1, last - 1, 2).getDisplayValues() : [];
+    var n = function (v) { return Number(String(v).replace(/[^0-9.]/g, '')) || 0; };
+    var sum = 0, at = -1;
+    rows.forEach(function (r, i) { sum += n(r[1]); if (r[0] === today) at = i; });
+    var total = Math.max(sum, n(sh.getRange('E1').getDisplayValue()), n(props.getProperty('views')));
+    var day = at < 0 ? 0 : n(rows[at][1]);
+    if (add) {
+      total++; day++;
+      sh.getRange(at < 0 ? Math.max(last, 1) + 1 : at + 2, 1, 1, 2).setValues([[today, day]]);
+    }
+    sh.getRange('E1').setValue(total);
+    props.setProperty('views', String(total));
+    var since = rows.map(function (r) { return r[0]; }).filter(String).sort()[0] || (add ? today : '');
+    SpreadsheetApp.flush();
+    return { total: total, today: day, since: since };
+  } finally { lock.releaseLock(); }
+}
+
+function statsSheet() {
+  var folder = DriveApp.getFolderById(FOLDER_ID), it = folder.getFilesByName(STATS_NAME);
+  while (it.hasNext()) {
+    var f = it.next();
+    if (!f.isTrashed()) return SpreadsheetApp.openById(f.getId()).getSheets()[0];
+  }
+  var ss = SpreadsheetApp.create(STATS_NAME), sh = ss.getSheets()[0];
+  sh.getRange('A:A').setNumberFormat('@');
+  sh.getRange(1, 1, 1, 4).setValues([['วันที่', 'จำนวนครั้ง', '', 'ยอดรวม']]);
+  DriveApp.getFileById(ss.getId()).moveTo(folder);
+  return sh;
+}
+
 // อ่านทุกไฟล์ในโฟลเดอร์ รวมโฟลเดอร์ย่อย: Google Sheets, Excel (.xlsx), CSV
 function readFolder(folder, out) {
   var files = folder.getFiles();
   while (files.hasNext()) {
     var f = files.next(), name = f.getName(), sheets = null;
+    if (f.isTrashed() || name === STATS_NAME) continue;
     try {
       if (f.getMimeType() === 'application/vnd.google-apps.spreadsheet') {
         sheets = SpreadsheetApp.openById(f.getId()).getSheets().map(function (s) {
@@ -803,6 +877,29 @@ function apply(payload, label) {
   status(label, t, r.used === 0 || r.bad.length > 0);
   route(true);
 }
+/* ยอดผู้เข้าชม: ตัวเลขเก็บที่ Google ของศูนย์ฯ ไฟล์ HTML นี้มีหน้าที่ส่งและแสดงเท่านั้น */
+var viewTicket = 0;
+function viewsNote(t) { $('seen').hidden = true; $('viewsTx').innerHTML = esc(t) + ' <button type="button">ดูวิธีตั้งค่า</button>'; $('viewsTx').lastChild.onclick = function () { $('src').showModal(); }; }
+function countViews() {
+  var me = ++viewTicket, now = Date.now(), last = 0, K = 'ksn-last-view';
+  if (!link) { viewsNote('ยอดผู้เข้าชมจะเริ่มนับเมื่อเชื่อม Google'); return; }
+  try { last = +localStorage.getItem(K) || 0; } catch (e) {}
+  var add = !(now - last < 18e5 && now >= last);
+  if (add) try { localStorage.setItem(K, now); } catch (e) {}
+  if (!$('viewsTx').querySelector('dl')) $('viewsTx').textContent = 'กำลังอ่านยอดผู้เข้าชม';
+  fetch(link + '?view=' + (add ? 'add' : 'read') + '&t=' + now, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) {
+    if (me !== viewTicket) return;
+    if (j.ok && !j.views) { if (add) try { localStorage.removeItem(K); } catch (e) {} viewsNote('ต้องอัปเดตโค้ด Apps Script ก่อน ยอดผู้เข้าชมจึงจะเริ่มนับ'); return; }
+    if (!j.ok) throw new Error(j.error);
+    var v = j.views, d = v.since && new Date(v.since + 'T00:00:00Z').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    $('seen').textContent = 'เข้าชมแล้ว ' + fmt(v.total) + ' ครั้ง'; $('seen').hidden = false;
+    $('viewsTx').innerHTML = '<dl><div><dt>เข้าชมทั้งหมด</dt><dd><b>' + fmt(v.total) + '</b> ครั้ง</dd></div><div><dt>วันนี้</dt><dd><b>' + fmt(v.today) + '</b> ครั้ง</dd></div></dl>' + (d ? 'นับตั้งแต่ ' + esc(d) + ' บันทึกใน Google Sheets ของศูนย์ฯ' : '');
+  }).catch(function () {
+    if (me !== viewTicket) return;
+    if (add) try { localStorage.removeItem(K); } catch (e) {}
+    $('seen').hidden = true; $('viewsTx').textContent = 'อ่านยอดผู้เข้าชมไม่ได้ในขณะนี้ ยอดที่บันทึกไว้ยังอยู่ครบ';
+  });
+}
 function load() {
   $('url').value = link; $('reload').hidden = $('unlink').hidden = !link;
   var me = ++ticket;
@@ -824,10 +921,10 @@ $('urlForm').onsubmit = function (e) {
   e.preventDefault();
   var v = $('url').value.trim();
   if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(v)) { status($('srcState').textContent, 'ลิงก์ไม่ถูกต้อง ต้องขึ้นต้นด้วย https://script.google.com/ และลงท้ายด้วย /exec', true); return; }
-  link = v; store.set(v); load();
+  link = v; store.set(v); load(); countViews();
 };
 $('reload').onclick = load;
-$('unlink').onclick = function () { store.set(''); link = ''; load(); if (DRIVE_URL) $('msg').textContent = 'เลิกเชื่อมต่อจนกว่าจะโหลดหน้าใหม่ หากต้องการเลิกถาวร ให้ลบลิงก์ที่บรรทัด DRIVE_URL ในไฟล์ HTML'; };
+$('unlink').onclick = function () { store.set(''); link = ''; load(); countViews(); if (DRIVE_URL) $('msg').textContent = 'เลิกเชื่อมต่อจนกว่าจะโหลดหน้าใหม่ หากต้องการเลิกถาวร ให้ลบลิงก์ที่บรรทัด DRIVE_URL ในไฟล์ HTML'; };
 $('copy').onclick = function () {
   var b = this, code = $('gs').textContent, done = function () { b.textContent = 'คัดลอกโค้ดแล้ว'; setTimeout(function () { b.textContent = 'คัดลอกโค้ด'; }, 2500); };
   var old = function () { var t = document.createElement('textarea'); t.value = code; $('src').appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); };
@@ -881,6 +978,7 @@ $('file').onchange = async function () {
 };
 
 load();
+countViews();
 if (document.fonts) document.fonts.ready.then(function () { labels(); });
 })();
 </script>
