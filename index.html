@@ -5,33 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>แปลงโคก หนอง นา ภาคเหนือตอนบน | ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</title>
 
-<!--
-  เวอร์ชัน
-  v7  17 ธ.ค. 2569  แยกส่วนตั้งค่าแหล่งข้อมูลและตัวนับยอดวิวออกจากหน้าเว็บ ไปไว้ในไฟล์ผู้ดูแล
-  v6  17 ธ.ค. 2569  เพิ่มยอดปีงบประมาณ 2564 ระดับจังหวัดจาก Cdd_KNN_DB1_2021.csv และตารางแยกตามปีและขนาด
-  v5  17 ธ.ค. 2569  แปลงปีงบประมาณ 2567 จาก CDD_KNN_DB1_2026.csv ตัวนับยอดวิวใหม่ (วันนี้ เดือนนี้ ทั้งหมด) และ Code.gs ใหม่
-  v4  17 ธ.ค. 2569  เพิ่มยอดผู้เข้าชม เก็บใน Google Sheets ของศูนย์ฯ ยอดไม่เริ่มใหม่เมื่อเปลี่ยนเวอร์ชัน
-  v3  17 ธ.ค. 2569  ภาพประกอบโคก หนอง นา ปุ่มงานวิจัย PAR70 ที่เด่นขึ้น และปรับขนาดตัวอักษรบนมือถือ
-  v2  17 ธ.ค. 2569  เพิ่มลิงก์งานวิจัย PAR70 ด้านเครือข่ายการพัฒนาดินในแถบด้านบน
-  v1  17 ธ.ค. 2569  แผนที่ 8 จังหวัด รายอำเภอ และการเชื่อม Google Drive
--->
 <script>
 /* ============================================================
    ส่วนที่แก้ไขได้
    ============================================================
-   1) DRIVE_URL  วางลิงก์เว็บแอปของ Google Apps Script ระหว่างเครื่องหมาย ' '
-      (วิธีสร้างลิงก์อยู่ในไฟล์ผู้ดูแล khoknongna-admin) ลิงก์เปลี่ยนได้ที่บรรทัดนี้ที่เดียว
-      เมื่อใส่แล้ว ทุกคนที่เปิดไฟล์นี้จะเห็นข้อมูลจากโฟลเดอร์ Google Drive
-      และยอดผู้เข้าชมจะเริ่มนับ ใช้ลิงก์เดิมในทุกเวอร์ชัน ยอดจะนับต่อเนื่อง
+   1) DRIVE_URL  วางลิงก์ที่ลงท้ายด้วย /exec ระหว่างเครื่องหมาย ' ' ใช้ลิงก์เดิมทุกเวอร์ชัน ยอดวิวจะนับต่อเนื่อง
 
    2) REGISTRY_2564  ยอดระดับจังหวัดปี 2564 จากไฟล์ Cdd_KNN_DB1_2021.csv
       ช่อง district และ subdistrict คือจำนวนอำเภอและจำนวนตำบล ไม่ใช่ชื่อ จึงแสดงได้เฉพาะยอดจังหวัด
       REGISTRY  แปลงใน 8 จังหวัดจากไฟล์ CDD_KNN_DB1_2026.csv หนึ่งแถวคือหนึ่งแปลง
-      ปีใดมีข้อมูลจาก Google Drive แล้ว จะใช้ข้อมูลจาก Google Drive แทนของปีนั้น
+      ปีใดมีข้อมูลใหม่จากลิงก์ข้างต้น จะใช้ข้อมูลนั้นแทนของปีเดียวกัน
 
    3) PUBLISHED  ยอดสะสมที่ค้นได้จากข่าวและเว็บไซต์ราชการ แสดงเป็นตัวเลขประกอบ ไม่นำมารวมกับ REGISTRY
    ============================================================ */
-var DRIVE_URL = '';
+var DRIVE_URL = 'https://script.google.com/macros/s/AKfycbyUg4NPGPyrKbjIwGxv3UJTKqOMSga8VqEztAXuviNbukw8SxKaN0n2dlizPmDc8Oc/exec';
 
 var REGISTRY_2564 = {
   file: 'Cdd_KNN_DB1_2021.csv',
@@ -154,10 +141,8 @@ h1,h2,h3,p,ol,ul{margin:0}
 .top{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:24px;height:236px;padding:18px 32px;background:linear-gradient(#16304A 0,#1F4C66 42%,#5E95A0 74%);color:#fff;overflow:hidden}
 .scene{position:absolute;left:0;bottom:0;width:100%;height:100%;display:block;pointer-events:none}
 .brand,.nav{position:relative;z-index:1}
-.brand .seen{display:table;margin-top:7px;padding:2px 12px;border-radius:99px;background:rgba(22,48,74,.78);color:#fff;font-variant-numeric:tabular-nums}
-.brand .seen[hidden]{display:none}
+.brand .seen{display:table;margin-top:7px;padding:3px 14px;font-size:16px;font-weight:600;border-radius:99px;background:rgba(22,48,74,.78);color:#fff;font-variant-numeric:tabular-nums}
 .views{flex:1 0 100%;display:flex;align-items:center;gap:18px;padding-bottom:20px;margin-bottom:8px;border-bottom:1px solid #45607A}
-.views[hidden]{display:none}
 .views svg{width:48px;height:48px;flex:none}
 .views dl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 34px;margin:0}
 .views dl div{display:flex;align-items:baseline;gap:9px}
@@ -330,7 +315,7 @@ code{font-size:.94em;background:var(--mist);padding:1px 5px;border-radius:4px;ov
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#/"><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><span>กรมการพัฒนาชุมชน กระทรวงมหาดไทย</span><span class="seen" id="seen" hidden></span></a>
+  <a class="brand" href="#/"><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><span>กรมการพัฒนาชุมชน กระทรวงมหาดไทย</span><span class="seen" id="seen"></span></a>
   <nav class="nav" aria-label="แถบเมนู">
     <a class="par" href="https://pmcdlclampangj.github.io/DashboardPAR70/" target="_blank" rel="noopener" title="งานวิจัย PAR70 ศูนย์ศึกษาและพัฒนาชุมชนลำปาง ด้านเครือข่ายการพัฒนาดิน (เปิดในแท็บใหม่)"><svg class="pic" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="iC"><circle cx="32" cy="32" r="30"/></clipPath><g clip-path="url(#iC)"><rect width="64" height="64" fill="#FFF8E4"/><path d="M0 36q16-5 32 0t32 0V64H0Z" fill="#5A3420"/><path d="M0 46q16-4 32 0t32 0V64H0Z" fill="#8C4A27"/><path d="M0 55q16-4 32 0t32 0V64H0Z" fill="#B87443"/></g><path d="M32 38V20" stroke="#3F7F38" stroke-width="3.6" stroke-linecap="round"/><path d="M32 25C31 14 22 11 13 12C14 22 22 27 32 25Z" fill="#5E9A48"/><path d="M32 20C33 10 41 6 50 7C50 17 42 23 32 20Z" fill="#7DB451"/><path d="M32 38v9M32 41l-7 6M32 41l7 6" stroke="#F0D6B0" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="32" cy="32" r="30" fill="none" stroke="#16304A" stroke-width="2.5"/></svg><span><b>งานวิจัย PAR70</b>ด้านเครือข่ายการพัฒนาดิน</span></a>
   </nav>
@@ -366,11 +351,11 @@ code{font-size:.94em;background:var(--mist);padding:1px 5px;border-radius:4px;ov
 </section>
 
 <footer>
-  <div class="views" id="views" hidden>
+  <div class="views" id="views">
     <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="15" r="8" fill="#F6BE3B"/><path d="M2 42c0-11 6-17 15-17s15 6 15 17z" fill="#F6BE3B"/><circle cx="34" cy="18" r="6.5" fill="#ACCB7B"/><path d="M35 42c0-8-2-12-5-15 9-2 16 4 16 15z" fill="#ACCB7B"/></svg>
     <div id="viewsTx"></div>
   </div>
-  <p><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><br>เลขที่ 83 หมู่ 10 ถนนลำปาง–เชียงใหม่ ตำบลปงแสนทอง อำเภอเมืองลำปาง จังหวัดลำปาง 52100<br>โทรศัพท์ <a href="tel:054829768">054-829768</a> เว็บไซต์ <a href="https://training-lampang.cdd.go.th">training-lampang.cdd.go.th</a><br>เวอร์ชัน 7 ปรับปรุง 17 ธ.ค. 2569</p>
+  <p><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><br>เลขที่ 83 หมู่ 10 ถนนลำปาง–เชียงใหม่ ตำบลปงแสนทอง อำเภอเมืองลำปาง จังหวัดลำปาง 52100<br>โทรศัพท์ <a href="tel:054829768">054-829768</a> เว็บไซต์ <a href="https://training-lampang.cdd.go.th">training-lampang.cdd.go.th</a><br>เวอร์ชัน 9 ปรับปรุง 17 ธ.ค. 2569</p>
   <p>CLM คือพื้นที่เรียนรู้ชุมชนต้นแบบระดับตำบล ขนาด 10–15 ไร่ ส่วน HLM คือพื้นที่ครัวเรือนต้นแบบ ขนาด 1 ไร่ หรือ 3 ไร่<br>ขอบเขตจังหวัดและอำเภอจาก <a href="https://github.com/chingchai/OpenGISData-Thailand">OpenGISData-Thailand</a> (CC BY 4.0) ปรับเส้นให้เรียบเพื่อแสดงผล ไม่ใช้อ้างอิงแนวเขต</p>
 </footer>
 
@@ -872,7 +857,7 @@ addEventListener('hashchange', route);
 new ResizeObserver(function () { go(frame(cur.p ? P[cur.p].b : [0, 0, MAP.w, MAP.h]), true); leave(); }).observe(stage);
 
 /* ---------- แหล่งข้อมูล ---------- */
-var link = DRIVE_URL, ticket = 0;
+var link = (/https:\/\/script\.google\.com\/[^\s?#]+\/exec/.exec(DRIVE_URL) || [''])[0], ticket = 0;
 function status(short, long, bad) { if (!ADMIN) return; $('srcState').textContent = short; $('msg').textContent = long; $('msg').className = bad ? 'bad' : ''; }
 // ข้อมูลใหม่แทนของเดิมเป็นรายปี ปีที่ไม่มีในข้อมูลใหม่ยังคงอยู่ ยกเว้นเมื่อเป็นไฟล์สรุปหรือรายแปลงที่ไม่ระบุปี ซึ่งจะแทนทั้งจังหวัด
 function mergeYears(old, g) {
@@ -903,29 +888,38 @@ function apply(payload, label) {
   status(label, t, r.used === 0 || r.bad.length > 0);
   route(true);
 }
-/* ยอดผู้เข้าชม: ตัวเลขเก็บที่ Google ของศูนย์ฯ ไฟล์ HTML นี้มีหน้าที่ส่งและแสดงเท่านั้น */
+/* ยอดผู้เข้าชม */
 var viewTicket = 0;
 function viewsState(t, bad) { if (!ADMIN) return; $('vmsg').textContent = 'ตัวนับยอดวิว: ' + t; $('vmsg').className = bad ? 'msg bad' : 'msg'; }
-function viewsNote(t) { viewsState(t, !!link); $('seen').hidden = $('views').hidden = true; }
+function viewsShow(v) {   // v ว่าง = ยังไม่มียอด แสดงขีดแทนตัวเลข
+  var n = function (x) { return v && x != null ? fmt(x) : '–'; };
+  var d = v && v.since && new Date(v.since + 'T00:00:00Z').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  $('seen').textContent = 'เข้าชมแล้ว ' + n(v && v.total) + ' ครั้ง';
+  $('viewsTx').innerHTML = '<dl>' + [['เข้าชมทั้งหมด', 'total'], ['วันนี้', 'today'], ['เดือนนี้', 'month']].map(function (x) { return '<div><dt>' + x[0] + '</dt><dd><b>' + n(v && v[x[1]]) + '</b> ครั้ง</dd></div>'; }).join('') + '</dl>' + (d ? 'นับตั้งแต่ ' + esc(d) : '');
+}
+// ยอดล่าสุดที่เครื่องนี้เคยเห็น ใช้แสดงระหว่างรอหรือเมื่ออ่านยอดไม่ได้ (เฉพาะยอดรวม เพราะยอดวันนี้และเดือนนี้อาจเปลี่ยนไปแล้ว)
+function viewsLast() { try { var v = JSON.parse(localStorage.getItem('ksn-views')); return v && v.link === link ? { total: v.total, since: v.since } : null; } catch (e) { return null; } }
+function viewsNote(t) { viewsState(t, !!link); viewsShow(viewsLast()); }
 function countViews() {
   var me = ++viewTicket, now = Date.now(), last = 0, K = 'ksn-last-view';
   if (!link) { viewsNote('ยอดผู้เข้าชมจะเริ่มนับเมื่อเชื่อม Google'); return; }
   try { last = +localStorage.getItem(K) || 0; } catch (e) {}
+  viewsShow(viewsLast());
   var add = !ADMIN && !(now - last < 18e5 && now >= last);
   if (add) try { localStorage.setItem(K, now); } catch (e) {}
   fetch(link + '?view=' + (add ? 'add' : 'read') + '&t=' + now, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) {
     if (me !== viewTicket) return;
     if (j.ok && !j.views) { if (add) try { localStorage.removeItem(K); } catch (e) {} viewsNote('ต้องวาง Code.gs ชุดใหม่และ Deploy เป็น New version ก่อน ยอดจึงจะเริ่มนับ'); return; }
     if (!j.ok) throw new Error(j.error);
-    var v = j.views, d = v.since && new Date(v.since + 'T00:00:00Z').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    var v = j.views;
     viewsState('ทำงานปกติ ยอดทั้งหมด ' + fmt(v.total) + ' ครั้ง');
-    $('seen').textContent = 'เข้าชมแล้ว ' + fmt(v.total) + ' ครั้ง'; $('seen').hidden = $('views').hidden = false;
-    $('viewsTx').innerHTML = '<dl><div><dt>เข้าชมทั้งหมด</dt><dd><b>' + fmt(v.total) + '</b> ครั้ง</dd></div><div><dt>วันนี้</dt><dd><b>' + fmt(v.today) + '</b> ครั้ง</dd></div>' + (v.month == null ? '' : '<div><dt>เดือนนี้</dt><dd><b>' + fmt(v.month) + '</b> ครั้ง</dd></div>') + '</dl>' + (d ? 'นับตั้งแต่ ' + esc(d) : '');
+    viewsShow(v);
+    try { localStorage.setItem('ksn-views', JSON.stringify({ link: link, total: v.total, since: v.since })); } catch (e) {}
   }).catch(function (e) {
     if (me !== viewTicket) return;
     viewsState('อ่านยอดไม่ได้ ตรวจว่า Who has access เป็น Anyone และ Deploy เป็น New version หลังวางโค้ดใหม่ (' + e.message + ')', true);
     if (add) try { localStorage.removeItem(K); } catch (e) {}
-    $('seen').hidden = $('views').hidden = true;
+    viewsShow(viewsLast());
   });
 }
 function load() {
