@@ -14,12 +14,10 @@
    2) OTOP_URL  ลิงก์ CSV ของชีตที่มีชุดข้อมูล otop หน้านี้อ่านตัวเลขล่าสุดจากลิงก์ทุกครั้งที่เปิด ถ้าอ่านไม่ได้จะใช้ชุดที่ฝังไว้
    CDD_URL   ลิงก์ CSV ของชีตฐานข้อมูลกิจกรรมพัฒนาชุมชน เขตตรวจ 15, 16 (ระดับจังหวัด) อ่านล่าสุดทุกครั้งเช่นกัน
 
-   3) REGISTRY_2564  ยอดระดับจังหวัดปี 2564 จากไฟล์ Cdd_KNN_DB1_2021.csv
-      ช่อง district และ subdistrict คือจำนวนอำเภอและจำนวนตำบล ไม่ใช่ชื่อ จึงแสดงได้เฉพาะยอดจังหวัด
-      REGISTRY  แปลงใน 8 จังหวัดจากไฟล์ CDD_KNN_DB1_2026.csv หนึ่งแถวคือหนึ่งแปลง
-      ปีใดมีข้อมูลใหม่จากลิงก์ข้างต้น จะใช้ข้อมูลนั้นแทนของปีเดียวกัน
+   3) KNN_URL  ลิงก์ CSV ของชีตฐานข้อมูลโคก หนอง นา (คอลัมน์ จังหวัด และ จำนวนแปลง) ใช้เป็นข้อมูลหลัก
+      อ่านล่าสุดทุกครั้งที่เปิด ถ้าอ่านไม่ได้จะใช้ชุดที่ฝังไว้ ข้อมูลแปลงปี 2564 และ 2567 เดิมยกเลิกแล้ว
 
-   4) PUBLISHED  ยอดสะสมที่ค้นได้จากข่าวและเว็บไซต์ราชการ แสดงเป็นตัวเลขประกอบ ไม่นำมารวมกับ REGISTRY
+   4) PUBLISHED  ยอดจากข่าว ยกเลิกแล้ว (เว้นว่างไว้)
    ============================================================ */
 var DRIVE_URL = 'https://script.google.com/macros/s/AKfycbyUg4NPGPyrKbjIwGxv3UJTKqOMSga8VqEztAXuviNbukw8SxKaN0n2dlizPmDc8Oc/exec';
 
@@ -27,102 +25,9 @@ var OTOP_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSmydEmHsblpDHr3
 
 var CDD_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQN-7qS5fDPbSOSFjfYK1YoAHQ7AQF0U18IGX3NkJOKWTsBoaVXwHMeEda0yoFu6Q/pub?gid=685175419&single=true&output=csv';
 
-var REGISTRY_2564 = {
-  file: 'Cdd_KNN_DB1_2021.csv',
-  rows: [
-    ['province', 'district', 'subdistrict', 'HLM_1rai', 'HLM_3rai', 'CLM_10rai', 'CLM_15rai'],
-    ['ลำปาง', '2', '18', '264', '326', '4', '4'],
-    ['ลำพูน', '1', '1', '38', '0', '0', '1'],
-    ['เชียงใหม่', '4', '15', '1967', '82', '0', '11'],
-    ['แม่ฮ่องสอน', '7', '25', '49', '50', '2', '2'],
-    ['แพร่', '7', '32', '0', '62', '1', '0'],
-    ['น่าน', '14', '92', '241', '69', '3', '5'],
-    ['พะเยา', '9', '54', '14', '134', '0', '0'],
-    ['เชียงราย', '1', '2', '2', '4', '0', '0']
-  ]
-};
+var KNN_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQXM9OBwnd4sb39MHXdWHEbOf9YeTiQNRYj0TV01kEYob9ep-UYdZcAEDq2gEUmWQ/pub?gid=2059032880&single=true&output=csv';
 
-var REGISTRY = {
-  file: 'CDD_KNN_DB1_2026.csv',
-  rows: [
-    ['year', 'province', 'district', 'sub_district', 'area (rai)', 'Budget'],
-    ['2567', 'น่าน', 'ภูเพียง', 'ฝายแก้ว', '1', 'งบ มศพพ.'],
-    ['2567', 'น่าน', 'เมืองน่าน', 'บ่อสวก', '3', 'งบ มศพพ.'],
-    ['2567', 'น่าน', 'เวียงสา', 'อ่ายนาไลย', '1', 'งบ มศพพ.'],
-    ['2567', 'พะเยา', 'จุน', 'หงส์หิน', '1', 'งบ มศพพ.'],
-    ['2567', 'พะเยา', 'ดอกคำใต้', 'คือเวียง', '3', 'งบ มศพพ.'],
-    ['2567', 'พะเยา', 'ดอกคำใต้', 'ดอกคำใต้', '1', 'งบ มศพพ.'],
-    ['2567', 'พะเยา', 'ดอกคำใต้', 'บ้านถ้ำ', '1', 'งบ มศพพ.'],
-    ['2567', 'พะเยา', 'เชียงม่วน', 'สระ', '3', 'งบ มศพพ.'],
-    ['2567', 'ลำปาง', 'สบปราบ', 'สมัย', '1', 'งบ มศพพ.'],
-    ['2567', 'ลำปาง', 'เกาะคา', 'ลำปางหลวง', '1', 'งบ มศพพ.'],
-    ['2567', 'ลำปาง', 'เกาะคา', 'วังพร้าว', '1', 'งบ มศพพ.'],
-    ['2567', 'ลำปาง', 'แม่ทะ', 'สันดอนแก้ว', '3', 'งบ มศพพ.'],
-    ['2567', 'ลำพูน', 'ป่าซาง', 'น้ำดิบ', '3', 'งบ มศพพ.'],
-    ['2567', 'ลำพูน', 'แม่ทา', 'ทาปลาดุก', '3', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'ขุนตาล', 'ต้า', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'ขุนตาล', 'ป่าตาล', '3', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'ขุนตาล', 'ยางฮอม', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'ดอยหลวง', 'ปงน้อย', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'ดอยหลวง', 'หนองป่าก่อ', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'ป่าแดด', 'ป่าแดด', '3', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'พญาเม็งราย', 'ไม้ยา', '3', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'พาน', 'สันกลาง', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'เชียงของ', 'ศรีดอนชัย', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'เชียงของ', 'ห้วยซ้อ', '3', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'เชียงของ', 'ห้วยซ้อ', '3', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'เทิง', 'ปล้อง', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'เทิง', 'ปล้อง', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'เทิง', 'ปล้อง', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'เทิง', 'หงาว', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'เทิง', 'หงาว', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'เมืองเชียงราย', 'ดอยลาน', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'เมืองเชียงราย', 'ห้วยสัก', '3', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'เวียงชัย', 'เมืองชุม', '3', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'เวียงชัย', 'เวียงเหนือ', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'เวียงชัย', 'เวียงเหนือ', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'เวียงเชียงรุ้ง', 'ดงมหาวัน', '3', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'เวียงเชียงรุ้ง', 'ทุ่งก่อ', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'เวียงแก่น', 'หล่ายงาว', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'แม่สรวย', 'แม่สรวย', '3', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'แม่สาย', 'บ้านด้าย', '3', 'งบ มศพพ.'],
-    ['2567', 'เชียงราย', 'แม่สาย', 'เกาะช้าง', '3', 'งบ มศพพ.'],
-    ['2567', 'เชียงใหม่', 'จอมทอง', 'ข่วงเปา', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงใหม่', 'จอมทอง', 'แม่สอย', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงใหม่', 'ฝาง', 'เวียง', '3', 'งบ มศพพ.'],
-    ['2567', 'เชียงใหม่', 'สันกำแพง', 'บวกค้าง', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงใหม่', 'สันกำแพง', 'ห้วยทราย', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงใหม่', 'สันป่าตอง', 'ทุ่งต้อม', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงใหม่', 'สันป่าตอง', 'ท่าวังพร้าว', '3', 'งบ มศพพ.'],
-    ['2567', 'เชียงใหม่', 'สันป่าตอง', 'บ้านกลาง', '3', 'งบ มศพพ.'],
-    ['2567', 'เชียงใหม่', 'ฮอด', 'บ้านตาล', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงใหม่', 'ฮอด', 'บ้านตาล', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงใหม่', 'แม่อาย', 'มะลิกา', '1', 'งบ มศพพ.'],
-    ['2567', 'เชียงใหม่', 'แม่อาย', 'แม่อาย', '1', 'งบ มศพพ.'],
-    ['2567', 'แพร่', 'วังชิ้น', 'นาพูน', '3', 'งบ มศพพ.'],
-    ['2567', 'แพร่', 'หนองม่วงไข่', 'วังหลวง', '3', 'งบ มศพพ.'],
-    ['2567', 'แพร่', 'เด่นชัย', 'ปงป่าหวาย', '1', 'งบ มศพพ.'],
-    ['2567', 'แพร่', 'เมืองแพร่', 'ร่องฟอง', '3', 'งบ มศพพ.'],
-    ['2567', 'แม่ฮ่องสอน', 'สบเมย', 'สบเมย', '1', 'งบ มศพพ.']
-  ]
-};
-
-var PUBLISHED = [
-  { province: 'เชียงใหม่', total: 1202, asof: '10 มี.ค. 2569',
-    note: 'ศูนย์เรียนรู้ฯ โคก หนอง นา ที่ดำเนินการในปีงบประมาณ 2564–2568 (แหล่งข้อมูลนับเป็น "แห่ง")',
-    source: 'ประชาสัมพันธ์จังหวัดเชียงใหม่', url: 'https://chiangmai.prd.go.th/th/content/category/detail/id/9/iid/483935' },
-  { province: 'แพร่', total: 215, asof: 'ต.ค. 2566',
-    note: 'ยอดที่ผู้ว่าราชการจังหวัดให้ข่าว ตัวเลขย่อยในข่าว (CLM 1, HLM 63, หมู่บ้านเศรษฐกิจพอเพียง 152) รวมได้ 216 ควรตรวจสอบกับทะเบียนแปลง',
-    source: 'สำนักข่าวไทย อสมท', url: 'https://www.mcot.net/view/NyPc5acB' },
-  { province: 'แม่ฮ่องสอน', total: 180, asof: '5 ก.ย. 2567',
-    note: 'โคก หนอง นา 76 แปลง และศูนย์เรียนรู้ทฤษฎีใหม่ในโครงการหมู่บ้านเศรษฐกิจพอเพียง 104 แปลง',
-    source: 'TheBuddh.com', url: 'https://thebuddh.com/?p=82375' },
-  { province: 'ลำพูน', total: 176, asof: '6 ก.พ. 2568',
-    note: 'รวมทั้ง 8 อำเภอ',
-    source: 'ประชาสัมพันธ์จังหวัดลำพูน', url: 'https://lamphun.prd.go.th/th/content/category/detail/id/33/iid/362534' },
-  { province: 'ลำปาง', district: 'งาว', total: 48, hlm1: 6, hlm3: 32, sep: 10, asof: '20 พ.ย. 2564',
-    note: '', source: 'Thailand Plus', url: 'https://www.thailandplus.tv/archives/421951' }
-];
+var PUBLISHED = [];
 </script>
 
 <style>
@@ -408,12 +313,22 @@ code{font-size:.94em;background:var(--mist);padding:1px 5px;border-radius:4px;ov
     <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="15" r="8" fill="#F6BE3B"/><path d="M2 42c0-11 6-17 15-17s15 6 15 17z" fill="#F6BE3B"/><circle cx="34" cy="18" r="6.5" fill="#ACCB7B"/><path d="M35 42c0-8-2-12-5-15 9-2 16 4 16 15z" fill="#ACCB7B"/></svg>
     <div id="viewsTx"></div>
   </div>
-  <p><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><br>เลขที่ 83 หมู่ 10 ถนนลำปาง–เชียงใหม่ ตำบลปงแสนทอง อำเภอเมืองลำปาง จังหวัดลำปาง 52100<br>โทรศัพท์ <a href="tel:054829768">054-829768</a> เว็บไซต์ <a href="https://training-lampang.cdd.go.th">training-lampang.cdd.go.th</a><br>เวอร์ชัน 11 ปรับปรุง 17 ธ.ค. 2569</p>
+  <p><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><br>เลขที่ 83 หมู่ 10 ถนนลำปาง–เชียงใหม่ ตำบลปงแสนทอง อำเภอเมืองลำปาง จังหวัดลำปาง 52100<br>โทรศัพท์ <a href="tel:054829768">054-829768</a> เว็บไซต์ <a href="https://training-lampang.cdd.go.th">training-lampang.cdd.go.th</a><br>เวอร์ชัน 12 ปรับปรุง 17 ธ.ค. 2569</p>
   <p>CLM คือพื้นที่เรียนรู้ชุมชนต้นแบบระดับตำบล ขนาด 10–15 ไร่ ส่วน HLM คือพื้นที่ครัวเรือนต้นแบบ ขนาด 1 ไร่ หรือ 3 ไร่<br>ขอบเขตจังหวัดและอำเภอจาก <a href="https://github.com/chingchai/OpenGISData-Thailand">OpenGISData-Thailand</a> (CC BY 4.0) ปรับเส้นให้เรียบเพื่อแสดงผล ไม่ใช้อ้างอิงแนวเขต</p>
 </footer>
 
 <div id="tip" role="status"></div>
 
+<script type="text/plain" id="knnSnap">ฐานข้อมูลโคก หนอง นา ณ ปัจจุบัน,
+จังหวัด,จำนวนแปลง
+เชียงใหม่,1199
+ลำปาง,358
+ลำพูน,176
+แม่ฮ่องสอน,181
+น่าน,348
+แพร่,219
+เชียงราย,295
+พะเยา,350</script>
 <script type="text/plain" id="cddSnap">ที่,จังหวัด,"ฐานข้อมูลกิจกรรมพัฒนาชุมชน เขตตรวจ 15,16",,,,,,,ระยะทาง,เวลา
 ,,กข.คจ.,ออมทรัพย์,หมู่บ้านโอทอป,ส่งเสริมท่องเที่ยว,ช่องทางแพลตฟอร์ม,ศูนย์เรียนรู้โคกหนองนา,,สพจ.,
 ,,(หมู่บ้าน),(กลุ่ม),นวัตวิถี,ชุมชน ปี69,7แพลตฟอร์ม,งบเงินกู้,งบกรม,ถึงศพช.(กม.),(ชม.)
@@ -710,8 +625,23 @@ var OTHERS = 'กรุงเทพมหานคร,กรุงเทพ,ส�
 function isOther(s) { s = key(s); return OTHERS.indexOf(s) >= 0 || OTHERS.indexOf(s.replace(/^(จังหวัด|จ)/, '')) >= 0; }
 function blank() { var o = {}; MAP.p.forEach(function (p) { o[p.id] = { row: null, d: {}, yr: {} }; }); return o; }
 
+// ฐานข้อมูลโคก หนอง นา: แถวหัวตารางมีคำว่า จังหวัด และ จำนวนแปลง ใช้ชื่อเรื่องเหนือตารางเป็นวันที่ของข้อมูล
+function knnRows(text) {
+  var rows = parseCsv(text), flat = function (c) { return String(c || '').replace(/\s+/g, ''); };
+  var h = rows.findIndex(function (r) { return r.map(flat).indexOf('จังหวัด') >= 0 && r.some(function (c) { return /จำนวนแปลง/.test(flat(c)); }); });
+  if (h < 0) return null;
+  var pc = rows[h].map(flat).indexOf('จังหวัด'), nc = rows[h].findIndex(function (c) { return /จำนวนแปลง/.test(flat(c)); });
+  var title = rows.slice(0, h).map(function (r) { return r.join(' ').replace(/\s+/g, ' ').trim(); }).filter(Boolean)[0] || '';
+  var out = [['จังหวัด', 'อำเภอ', 'จำนวนแปลง']], seen = {};
+  rows.slice(h + 1).forEach(function (r) { var p = findProv(r[pc]); if (p && num(r[nc]) != null && !seen[p.id]) { out.push([p.n, '', r[nc]]); seen[p.id] = 1; } });
+  return Object.keys(seen).length === 8 ? { rows: out, title: title, asof: ((/ณ\s*(.+)$/.exec(title) || [])[1] || '').trim() } : null;
+}
+var KNN = knnRows($('knnSnap').textContent), lastPay = null, lastLabel = '';
 function builtIn() {
-  return ingest({ files: [REGISTRY_2564, REGISTRY].map(function (x, i) { return { name: x.file, modified: String(i), sheets: [{ name: '', rows: keepColumns(x.rows) }] }; }) }).data;
+  var d = ingest({ files: [{ name: 'ฐานข้อมูลโคก หนอง นา (ชีต)', modified: '0', sheets: [{ name: '', rows: keepColumns(KNN.rows) }] }] }).data;
+  Object.keys(d).forEach(function (id) { if (d[id].row) d[id].row.asof = KNN.asof; });
+  return d;
+
 }
 // ปี พ.ศ. จากชื่อไฟล์ เช่น ..._2021.csv คือ 2564
 function yearOfName(s) { var m = /(?:^|\D)(20\d\d|25\d\d)(?:\D|$)/.exec(s); return m ? String(+m[1] < 2100 ? +m[1] + 543 : +m[1]) : ''; }
@@ -793,7 +723,7 @@ function regOnly(pid) {
 }
 function distStat(id) {
   var a = D[id], box = data[a.p.id].d[id];
-  if (!box) return regOnly(a.p.id) && Object.keys(data[a.p.id].d).length ? { total: 0, none: true, types: {}, plots: [] } : { total: null, plots: [] };
+  if (!box) return regOnly(a.p.id) && Object.keys(data[a.p.id].d).length ? { total: 0, none: true, types: {}, plots: [] } : data[a.p.id].row && !Object.keys(data[a.p.id].d).length ? { total: null, provOnly: true, plots: [] } : { total: null, plots: [] };
   return { total: box.sum ? box.sum.total : box.plots.length, types: typesOf(box), box: box, plots: box.sum ? [] : box.plots, meta: box.sum || { file: box.file } };
 }
 function provStat(id) {
@@ -933,7 +863,7 @@ function cddRows(c) {   // [ชื่อ, ค่า] ข้อมูลอื่
   if (c.dist != null) r.push(['ระยะทางถึงศูนย์ฯ ลำปาง', fmt(c.dist) + ' กม.' + (c.time != null ? ' ประมาณ ' + minText(c.time) : '')]);
   return r;
 }
-var SRC = { k: 'ทะเบียนแปลงโคก\u00A0หนอง\u00A0นา', o: 'ทะเบียนผู้ประกอบการ OTOP', c: 'ฐานข้อมูลกิจกรรมพัฒนาชุมชน' };
+var SRC = { k: 'ฐานข้อมูลโคก\u00A0หนอง\u00A0นา', o: 'ทะเบียนผู้ประกอบการ OTOP', c: 'ฐานข้อมูลกิจกรรมพัฒนาชุมชน' };
 function otopStat(a) { var o = a.a ? OTOP.p[a.id] : OTOP.d[a.id]; return { total: o ? o.n : null, o: o, plots: [] }; }
 function knnStat(a) { return a.a ? provStat(a.id) : distStat(a.id); }
 var theme = 'knn';
@@ -959,7 +889,7 @@ function legend(sc, stats) {
   });
   if (stats.some(function (s) { return s.total === 0; })) it.unshift(['#EDF3E4', stats.some(function (s) { return s.none; }) ? 'ไม่มีรายการ' : '0']);
   if (stats.some(function (s) { return s.part; })) it.push([swatch({ total: 1, part: 1 }), 'มีบางอำเภอ']);
-  if (stats.some(function (s) { return s.total == null; })) it.push([swatch({ total: null }), 'รอข้อมูล']);
+  if (stats.some(function (s) { return s.total == null; })) it.push([swatch({ total: null }), stats.some(function (s) { return s.provOnly; }) ? 'มีเฉพาะยอดจังหวัด' : 'รอข้อมูล']);
   var yr = yearLabel([].concat.apply([], stats.map(function (s) { return s.years ? yearList(s) : s.plots.map(function (x) { return x.fy; }); })));
   var h = '<p>' + (theme === 'otop' ? 'ผู้ประกอบการโอทอป (ราย)' : 'แปลงโคก\u00A0หนอง\u00A0นา' + (yr ? ' ' + esc(yr) : '')) + '</p><ul>' + it.map(function (x) { return '<li><span class="sw" style="background:' + x[0] + '"></span>' + x[1] + '</li>'; }).join('') + '</ul>';
   $('legendD').innerHTML = $('legendM').innerHTML = h;
@@ -1027,9 +957,10 @@ function tableRows(st) {   // แยกตามประเภท ถ้าท�
 function noneText(p) { return 'ไม่มีรายการ' + (yearsOf(provStat(p.id).plots) ? 'ใน' + yearsOf(provStat(p.id).plots) : 'ในทะเบียนแปลงชุดนี้'); }
 function tipHtml(a) {
   var isP = !!a.a, st = knnStat(a), o = otopStat(a), c = isP && CDD ? CDD.p[a.id] : null, yr = st.years ? yearLabel(yearList(st)) : yearsOf(st.plots || []);
+  if (!yr && st.meta && st.meta.asof) yr = 'ข้อมูล ณ ' + st.meta.asof;
   var item = function (k, i, name, n, unit, sub, extra) { return '<li class="' + k + '"><i>' + i + '</i><div><em>' + SRC[k] + '</em><span>' + name + '</span><b>' + n + '</b>' + (unit ? ' ' + unit : '') + (sub ? '<small>' + esc(sub) + '</small>' : '') + (extra || '') + '</div></li>'; };
   var h = '<h3>' + (isP ? 'จังหวัด' : 'อำเภอ') + esc(a.n) + '</h3><ol>' +
-    item('k', 1, 'แปลงโคก\u00A0หนอง\u00A0นา', st.total == null ? 'รอข้อมูล' : st.none ? 'ไม่มีรายการ' : fmt(st.total), st.total == null || st.none ? '' : 'แปลง', st.part ? 'มีข้อมูลแล้ว ' + st.have + ' จาก ' + a.a.length + ' อำเภอ' : st.none ? yearsOf(provStat(a.p.id).plots) : yr) +
+    item('k', 1, 'แปลงโคก\u00A0หนอง\u00A0นา', st.total == null ? (st.provOnly ? '–' : 'รอข้อมูล') : st.none ? 'ไม่มีรายการ' : fmt(st.total), st.total == null || st.none ? '' : 'แปลง', st.provOnly ? 'มีเฉพาะยอดจังหวัด' + a.p.n + ' ' + fmt(provStat(a.p.id).total) + ' แปลง' : st.part ? 'มีข้อมูลแล้ว ' + st.have + ' จาก ' + a.a.length + ' อำเภอ' : st.none ? yearsOf(provStat(a.p.id).plots) : yr) +
     item('o', 2, 'ผู้ประกอบการโอทอป', o.total == null ? 'รอข้อมูล' : fmt(o.total), o.total == null ? '' : 'ราย', OTOP.asof && 'ข้อมูล ณ ' + OTOP.asof);
   if (c) h += item('c', 3, 'ศูนย์เรียนรู้โคก\u00A0หนอง\u00A0นา', centers(c) == null ? 'รอข้อมูล' : fmt(centers(c)), centers(c) == null ? '' : 'ศูนย์', 'งบเงินกู้ ' + fmt(c.loan || 0) + ' งบกรม ' + fmt(c.dept || 0),
     '<dl>' + cddRows(c).map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>');
@@ -1053,7 +984,7 @@ function bind(g, a) {
   g.addEventListener('click', open);
   g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
 }
-function say(a) { var s = knnStat(a), o = otopStat(a), c = a.a && CDD ? centers(CDD.p[a.id]) : null; return a.n + ' โคก หนอง นา ' + (s.total == null ? 'รอข้อมูล' : s.none ? 'ไม่มีรายการ' : fmt(s.total) + ' แปลง') + ' โอทอป ' + (o.total == null ? 'รอข้อมูล' : fmt(o.total) + ' ราย') + (c == null ? '' : ' ศูนย์เรียนรู้ ' + fmt(c) + ' ศูนย์'); }
+function say(a) { var s = knnStat(a), o = otopStat(a), c = a.a && CDD ? centers(CDD.p[a.id]) : null; return a.n + ' โคก หนอง นา ' + (s.total == null ? (s.provOnly ? 'มีเฉพาะยอดจังหวัด' : 'รอข้อมูล') : s.none ? 'ไม่มีรายการ' : fmt(s.total) + ' แปลง') + ' โอทอป ' + (o.total == null ? 'รอข้อมูล' : fmt(o.total) + ' ราย') + (c == null ? '' : ' ศูนย์เรียนรู้ ' + fmt(c) + ' ศูนย์'); }
 function drawMap() {
   var gp = $('provs'), gd = $('dists'), sp = scaleProv();
   gp.textContent = gd.textContent = '';
@@ -1082,7 +1013,8 @@ function metaHtml(m) {
 }
 // ตัวเลขหลัก 2 ช่อง กดเพื่อสลับสีแผนที่และรายละเอียด
 function statsHtml(st, o, p) {
-  var k = st.total == null ? 'รอข้อมูล' : st.none ? 'ไม่มีรายการ' : fmt(st.total), yr = st.years ? yearLabel(yearList(st)) : yearsOf(st.none && p ? provStat(p.id).plots : st.plots || []);
+  var k = st.total == null ? (st.provOnly ? '–' : 'รอข้อมูล') : st.none ? 'ไม่มีรายการ' : fmt(st.total), yr = st.years ? yearLabel(yearList(st)) : yearsOf(st.none && p ? provStat(p.id).plots : st.plots || []);
+  if (!yr) yr = st.provOnly ? 'มีเฉพาะยอดจังหวัด' : st.meta && st.meta.asof ? 'ข้อมูล ณ ' + st.meta.asof : '';
   var b = function (id, n, name, sub) { return '<button type="button" class="stat ' + id + '" data-theme="' + id + '" aria-pressed="' + (theme === id) + '"><b' + (/^[\d,]+$/.test(n) ? '' : ' class="word"') + '>' + n + '</b><span>' + name + '</span><small>' + esc(sub) + '</small></button>'; };
   return '<div class="stats">' + b('knn', k, 'แปลงโคก\u00A0หนอง\u00A0นา', yr.replace('ปีงบประมาณ', 'ปีงบฯ')) + b('otop', o.total == null ? 'รอข้อมูล' : fmt(o.total), '<em>ผู้ประกอบการ</em><em>โอทอป</em>', OTOP.asof ? 'ณ ' + OTOP.asof : '') + '</div>';
 }
@@ -1164,12 +1096,13 @@ function panel(keep) {
     all = MAP.p.map(knnStat);
     var full = all.filter(function (s) { return s.total != null && !s.part; }), sum = { total: full.reduce(function (n, s) { return n + s.total; }, 0), years: yearSum(all), part: full.length < 8 };
     var allReg = all.every(function (s) { return s.reg; });
+    sum.meta = { asof: KNN.asof };
     if (!allReg) sum.years = null;
     if (!full.length) sum.total = null;
     o = { total: OTOP.all ? OTOP.all.n : MAP.p.reduce(function (n, p) { return n + OTOP.p[p.id].n; }, 0) };
     H.innerHTML = '<h1><span>โคก\u00A0หนอง\u00A0นา และโอทอป</span> <span>ภาคเหนือตอนบน</span></h1>' + statsHtml(sum, o) + (full.length < 8 ? '<p class="note">ยอดแปลงมาจาก ' + full.length + ' ใน 8 จังหวัด</p>' : '') +
       lead(matchMedia('(hover: hover)').matches ? 'วางเมาส์บนจังหวัดเพื่อดูยอด คลิกเพื่อดูรายละเอียด' : 'แตะจังหวัดเพื่อดูรายละเอียด');
-    L.innerHTML = listHtml(MAP.p) + '<details id="more"><summary>ภาพรวม 8 จังหวัด</summary>' + (theme === 'otop' ? otopHtml(OTOP.all, 'all') : allReg ? yearsHtml(sum.years) + '<p class="note">ยังไม่รวมปีและงบประมาณอื่นที่ไม่ได้ระบุไว้ข้างต้น</p>' : '<p class="empty">ยังไม่มีตารางรวม</p>') + '</details>' + cddTable();
+    L.innerHTML = listHtml(MAP.p) + '<details id="more"><summary>ภาพรวม 8 จังหวัด</summary>' + (theme === 'otop' ? otopHtml(OTOP.all, 'all') : allReg ? yearsHtml(sum.years) + '<p class="note">ยังไม่รวมปีและงบประมาณอื่นที่ไม่ได้ระบุไว้ข้างต้น</p>' : '<p class="note">ยอดแปลงรายจังหวัดจาก' + esc(KNN.title || 'ฐานข้อมูลโคก หนอง นา') + ' ยังไม่มีรายอำเภอ</p>') + '</details>' + cddTable();
     legend(SC, MAP.p.map(statOf));
   } else if (!cur.d) {
     var p = P[cur.p], ds = p.a.slice();
@@ -1180,8 +1113,9 @@ function panel(keep) {
     ds.sort(function (x, y) { return val(y) - val(x) || x.id - y.id; });
     if (theme === 'otop') h = otopHtml(o.o, 'prov');
     else {
-      h = (st.years && yearList(st).some(Boolean) ? yearsHtml(st.years) : typesHtml(st)) + metaHtml(st.meta) + pubHtml(p, st);
+      h = (st.years && yearList(st).some(Boolean) ? yearsHtml(st.years) : typesHtml(st)) + (st.meta && st.meta.note ? metaHtml(st.meta) : '') + pubHtml(p, st);
       if (st.total == null) h = '<p class="empty">ยังไม่มีข้อมูลจำนวนแปลงของจังหวัดนี้</p>' + h;
+      else if (!st.have) h += '<p class="note">ฐานข้อมูลนี้มีเฉพาะยอดระดับจังหวัด ช่องแปลงรายอำเภอจึงเป็นขีด</p>';
     }
     var only = (st.years || []).filter(function (b) { return b.prov; }), py = yearsOf(st.plots);
     h += cddBlock(CDD && CDD.p[p.id]);
@@ -1195,7 +1129,7 @@ function panel(keep) {
     if (theme === 'otop') h = otopHtml(o.o, 'dist');
     else {
       var miss = (provStat(a.p.id).years || []).filter(function (b) { return b.prov; }).map(function (b) { return b.y; }), pl = st.box ? st.box.plots : [];
-      h = st.total == null ? '<p class="empty">ยังไม่มีข้อมูลจำนวนแปลงของอำเภอนี้</p>' : st.none ? '<p class="empty">' + esc(noneText(a.p)) + '</p>' : '';
+      h = st.provOnly ? '<p class="empty">ฐานข้อมูลโคก หนอง นา มีเฉพาะยอดระดับจังหวัด จังหวัด' + esc(a.p.n) + ' มี ' + fmt(provStat(a.p.id).total) + ' แปลง</p>' : st.total == null ? '<p class="empty">ยังไม่มีข้อมูลจำนวนแปลงของอำเภอนี้</p>' : st.none ? '<p class="empty">' + esc(noneText(a.p)) + '</p>' : '';
       if (miss.length) h += '<p class="note">ยังไม่รวม' + esc(yearLabel(miss)) + ' ซึ่งมียอดเฉพาะระดับจังหวัด</p>';
       h += typesHtml(st) + metaHtml(st.meta) + pubHtml(a, st);
       if (pl.length) {
@@ -1260,7 +1194,8 @@ function mergeYears(old, g) {
   return out;
 }
 function apply(payload, label) {
-  if (payload.noFolder) { data = builtIn(); status('ทะเบียนแปลงปี 2564 และ 2567', 'เชื่อม Google แล้ว แต่ยังไม่ได้ใส่ลิงก์โฟลเดอร์ที่ FOLDER_ID ใน Code.gs หน้านี้จึงแสดงข้อมูลจากไฟล์ที่ฝังไว้'); route(true); return; }
+  if (payload.noFolder) { data = builtIn(); status('ฐานข้อมูลโคก หนอง นา', 'เชื่อม Google แล้ว แต่ยังไม่ได้ใส่ลิงก์โฟลเดอร์ที่ FOLDER_ID ใน Code.gs หน้านี้จึงแสดงข้อมูลจากไฟล์ที่ฝังไว้'); route(true); return; }
+  lastPay = payload; lastLabel = label;
   var r = ingest(payload), base = builtIn(), n = 0;
   MAP.p.forEach(function (p) { var g = r.data[p.id]; if (g.row || Object.keys(g.d).length || Object.keys(g.yr).length) { base[p.id] = mergeYears(base[p.id], g); n++; } });
   data = base;
@@ -1294,6 +1229,18 @@ function loadCdd() {
     var same = JSON.stringify(c) === JSON.stringify(CDD);
     CDD = c; say('อ่านจากชีตแล้ว ครบ 8 จังหวัด');
     if (!same) rerender(true);
+  }).catch(function (e) { say('อ่านจากชีตไม่ได้ ใช้ชุดที่ฝังไว้ (' + e.message + ')', true); });
+}
+function loadKnn() {
+  var say = function (t, bad) { if (!ADMIN) return; $('kmsg').textContent = 'ฐานข้อมูลโคก หนอง นา: ' + t; $('kmsg').className = bad ? 'msg bad' : 'msg'; };
+  if (!KNN_URL) return say('ใช้ชุดที่ฝังไว้');
+  fetch(KNN_URL).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (t) {
+    var k = knnRows(t);
+    if (!k) throw new Error('ไม่พบหัวคอลัมน์ จังหวัด และ จำนวนแปลง หรือไม่ครบ 8 จังหวัด');
+    var same = JSON.stringify(k) === JSON.stringify(KNN);
+    KNN = k; say('อ่านจากชีตแล้ว ครบ 8 จังหวัด');
+    if (same) return;
+    if (lastPay) apply(lastPay, lastLabel); else { data = builtIn(); rerender(true); }
   }).catch(function (e) { say('อ่านจากชีตไม่ได้ ใช้ชุดที่ฝังไว้ (' + e.message + ')', true); });
 }
 /* ยอดผู้เข้าชม */
@@ -1332,7 +1279,7 @@ function countViews() {
 }
 function load() {
     var me = ++ticket;
-  if (!link) { data = builtIn(); status('ทะเบียนแปลงปี 2564 และ 2567', 'ขณะนี้แสดงแปลงใน 8 จังหวัดจากไฟล์ ' + REGISTRY_2564.file + ' และ ' + REGISTRY.file + ' ที่ฝังไว้ในหน้านี้ ยังไม่ได้เชื่อม Google Drive'); route(true); return; }
+  if (!link) { data = builtIn(); status('ฐานข้อมูลโคก หนอง นา', 'ยังไม่ได้เชื่อม Google Drive หน้านี้แสดงยอดจากชีตฐานข้อมูลโคก หนอง นา'); route(true); return; }
   data = builtIn(); route(true);
   status('กำลังดึงจาก Google Drive', 'กำลังดึงข้อมูลจาก Google Drive');
   fetch(link).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) {
@@ -1345,6 +1292,7 @@ function load() {
   });
 }
 load();
+loadKnn();
 loadOtop();
 loadCdd();
 countViews();
