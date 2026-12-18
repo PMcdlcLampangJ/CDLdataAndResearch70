@@ -22,7 +22,7 @@
    5) FEEDBACK_URL  ลิงก์ /exec ของ Code-feedback.gs (กล่องแจ้งปรับปรุงข้อมูล) แยกจากตัวนับยอดวิว
       ถ้าเว้นว่าง กล่องจะแสดงแต่ยังส่งข้อความไม่ได้
    ============================================================ */
-var FEEDBACK_URL = '';
+var FEEDBACK_URL = 'https://script.google.com/macros/s/AKfycbxU0g1aEQvGoy0UACosJz4goSf1Yq5wmxgYxjoodIbt21pK8HYvIuCpVPDUe-C0R8EO/exec';
 
 var DRIVE_URL = 'https://script.google.com/macros/s/AKfycbyUg4NPGPyrKbjIwGxv3UJTKqOMSga8VqEztAXuviNbukw8SxKaN0n2dlizPmDc8Oc/exec';
 
@@ -390,7 +390,7 @@ code{font-size:.94em;background:var(--mist);padding:1px 5px;border-radius:4px;ov
 </section>
 
 <footer>
-  <p><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><br>เลขที่ 83 หมู่ 10 ถนนลำปาง–เชียงใหม่ ตำบลปงแสนทอง อำเภอเมืองลำปาง จังหวัดลำปาง 52100<br>โทรศัพท์ <a href="tel:054829768">054-829768</a> เว็บไซต์ <a href="https://training-lampang.cdd.go.th">training-lampang.cdd.go.th</a><br>เวอร์ชัน 14 ปรับปรุง 18 ธ.ค. 2569</p>
+  <p><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><br>เลขที่ 83 หมู่ 10 ถนนลำปาง–เชียงใหม่ ตำบลปงแสนทอง อำเภอเมืองลำปาง จังหวัดลำปาง 52100<br>โทรศัพท์ <a href="tel:054829768">054-829768</a> เว็บไซต์ <a href="https://training-lampang.cdd.go.th">training-lampang.cdd.go.th</a><br>เวอร์ชัน 15 ปรับปรุง 18 ธ.ค. 2569</p>
   <p>CLM คือพื้นที่เรียนรู้ชุมชนต้นแบบระดับตำบล ขนาด 10–15 ไร่ ส่วน HLM คือพื้นที่ครัวเรือนต้นแบบ ขนาด 1 ไร่ หรือ 3 ไร่<br>ขอบเขตจังหวัดและอำเภอจาก <a href="https://github.com/chingchai/OpenGISData-Thailand">OpenGISData-Thailand</a> (CC BY 4.0) ปรับเส้นให้เรียบเพื่อแสดงผล ไม่ใช้อ้างอิงแนวเขต</p>
 </footer>
 
@@ -1312,7 +1312,7 @@ $('fbForm').onsubmit = function (e) {
   try { wait = 30000 - (Date.now() - (+localStorage.getItem(K) || 0)); } catch (err) {}
   if (wait > 0) { fbStatus('เพิ่งส่งไปเมื่อสักครู่ ส่งได้อีกครั้งใน ' + Math.ceil(wait / 1000) + ' วินาที', 'bad'); return; }
   var p = P[$('fbProv').value], d = D[$('fbDist').value];
-  var body = { action: 'feedback', province: p ? p.n : '', district: d ? d.n : '', topic: $('fbTopic').value, message: msg, name: $('fbName').value.trim(), contact: $('fbContact').value.trim(), website: $('fbHp').value, page: (location.hash || '#/') + ' v14' };
+  var body = { action: 'feedback', province: p ? p.n : '', district: d ? d.n : '', topic: $('fbTopic').value, message: msg, name: $('fbName').value.trim(), contact: $('fbContact').value.trim(), website: $('fbHp').value, page: (location.hash || '#/') + ' v15' };
   $('fbSend').disabled = true; fbStatus('กำลังส่ง', '');
   getJson(fbLink, { method: 'POST', body: JSON.stringify(body) }, 20000).then(function (j) {
     if (!j.ok) throw new Error(j.error || 'ส่งไม่สำเร็จ');
