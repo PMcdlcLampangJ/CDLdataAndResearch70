@@ -18,7 +18,12 @@
       อ่านล่าสุดทุกครั้งที่เปิด ถ้าอ่านไม่ได้จะใช้ชุดที่ฝังไว้ ข้อมูลแปลงปี 2564 และ 2567 เดิมยกเลิกแล้ว
 
    4) PUBLISHED  ยอดจากข่าว ยกเลิกแล้ว (เว้นว่างไว้)
+
+   5) FEEDBACK_URL  ลิงก์ /exec ของ Code-feedback.gs (กล่องแจ้งปรับปรุงข้อมูล) แยกจากตัวนับยอดวิว
+      ถ้าเว้นว่าง กล่องจะแสดงแต่ยังส่งข้อความไม่ได้
    ============================================================ */
+var FEEDBACK_URL = '';
+
 var DRIVE_URL = 'https://script.google.com/macros/s/AKfycbyUg4NPGPyrKbjIwGxv3UJTKqOMSga8VqEztAXuviNbukw8SxKaN0n2dlizPmDc8Oc/exec';
 
 var OTOP_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSmydEmHsblpDHr3gSt66vzAvGam3PwmvsSvagNxk-BDzYtxq1bgJ_s3PmfQrPqxw/pub?gid=1991285316&single=true&output=csv';
@@ -53,15 +58,19 @@ h1,h2,h3,p,ol,ul{margin:0}
 .top{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:24px;height:236px;padding:18px 32px;background:linear-gradient(#16304A 0,#1F4C66 42%,#5E95A0 74%);color:#fff;overflow:hidden}
 .scene{position:absolute;left:0;bottom:0;width:100%;height:100%;display:block;pointer-events:none}
 .brand,.nav{position:relative;z-index:1}
-.brand .seen{display:table;margin-top:7px;padding:3px 14px;font-size:16px;font-weight:600;border-radius:99px;background:rgba(22,48,74,.78);color:#fff;font-variant-numeric:tabular-nums}
-.views{flex:1 0 100%;display:flex;align-items:center;gap:18px;padding-bottom:20px;margin-bottom:8px;border-bottom:1px solid #45607A}
-.views svg{width:48px;height:48px;flex:none}
-.views dl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 34px;margin:0}
-.views dl div{display:flex;align-items:baseline;gap:9px}
-.views dt{font-size:16px}.views dd{margin:0;color:#fff;font-size:16px}
-.views dd b{font:400 30px/1.3 var(--disp);font-variant-numeric:tabular-nums}
-.views dl div+div dd b{font-size:22px}
-.views button{background:none;border:0;padding:6px 0;color:#fff;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.visits{background:#F6BE3B;color:var(--ink);border-top:6px solid #2E180D}
+.visitsin{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 40px;max-width:1180px;margin:0 auto;padding:30px 32px 32px}
+.visits h2{display:flex;align-items:center;gap:14px;font:400 28px/1.4 var(--disp)}
+.visits h2 svg{width:56px;height:56px;flex:none;padding:6px;border-radius:50%;background:var(--ink)}
+.visits dl{display:flex;flex-wrap:wrap;gap:12px 44px;margin:0}
+.visits dl div{display:flex;flex-direction:column}
+.visits dt{font-size:16px;font-weight:600}
+.visits dd{margin:0;font-size:17px}
+.visits dd b{font:400 52px/1.15 var(--disp);font-variant-numeric:tabular-nums;margin-right:6px}
+.visits dl div+div dd b{font-size:36px;line-height:1.5}
+.visits .since{flex:1 0 100%;margin-top:-6px;font-size:15px;color:#3D3016}
+.visits button{background:none;border:0;padding:6px 0;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.visits :focus-visible{outline-color:var(--ink)}
 .par{display:flex;align-items:center;gap:14px;padding:9px 22px 9px 12px;background:#F6BE3B;color:var(--ink);border-radius:12px;box-shadow:0 6px 0 var(--soil);text-decoration:none;line-height:1.45;font-size:15px;transition:transform .12s,box-shadow .12s}
 .par b{display:block;font:400 22px/1.4 var(--disp)}
 .par .pic{width:56px;height:56px;flex:none}
@@ -88,9 +97,39 @@ h1,h2,h3,p,ol,ul{margin:0}
 .srcbtn small{display:block;font-size:13px;color:#C9D8E2}
 .top :focus-visible{outline-color:#fff}
 
-main{display:grid;grid-template-columns:minmax(340px,410px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:calc(100dvh - 236px);min-height:650px}
+main{position:relative;display:grid;grid-template-columns:minmax(340px,410px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:calc(100dvh - 236px);min-height:650px}
 #head{grid-column:1;padding:30px 24px 14px 32px;background:var(--paper)}
 #list{grid-column:1;padding:0 24px 24px 32px;background:var(--paper);overflow:auto;scrollbar-width:thin}
+.fb{background:#fff}
+.fbtoggle{display:none}
+.fbbody{padding:24px 24px 28px}
+.fb h2{font:400 23px/1.45 var(--disp)}
+.fbintro{margin-top:6px;font-size:15px;line-height:1.6;color:var(--ink2)}
+.fb form{margin-top:12px}
+.fb label{display:block;margin-top:12px;font-size:15px;font-weight:600}
+.fb select,.fb input,.fb textarea{display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid #8CA0AE;border-radius:6px;background:#fff;font-weight:400;font-size:16px}
+.fb textarea{resize:vertical;min-height:120px;line-height:1.55}
+.fb select:disabled{background:var(--mist);color:var(--ink2)}
+.fb .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.fbcount,.fbnote{margin-top:4px;font-size:13.5px;color:var(--ink2)}
+.fbcount{text-align:right}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fbsend{margin-top:16px;width:100%;min-height:48px;border:0;border-radius:8px;background:var(--water);color:#fff;font-weight:600;font-size:17px;cursor:pointer}
+.fbsend:hover{background:#155A6E}.fbsend:disabled{opacity:.6;cursor:wait}.fbsend.off{cursor:not-allowed}
+.fbstatus{margin-top:10px;font-size:15px;line-height:1.55}
+.fbstatus.good{padding:10px 12px;border-radius:6px;background:#E3F0DA;color:#2C5F2C}
+.fbstatus.bad{padding:10px 12px;border-radius:6px;background:#F8E5DB;color:#6E2F10}
+@media (min-width:1200px){
+  main{grid-template-columns:minmax(340px,410px) minmax(0,1fr) 340px}
+  .fb{grid-column:3;grid-row:1/3;overflow:auto;border-left:1px solid var(--line);scrollbar-width:thin}
+}
+@media (min-width:861px) and (max-width:1199px){
+  .fb{position:absolute;top:16px;right:16px;z-index:4;width:340px;max-height:calc(100% - 32px);display:flex;flex-direction:column;align-items:flex-end;background:none}
+  .fbtoggle{display:block;padding:10px 18px;border:0;border-radius:99px;background:var(--water);color:#fff;font-weight:600;cursor:pointer;box-shadow:0 2px 0 rgba(22,48,74,.35)}
+  .fbbody{display:none;margin-top:8px;overflow:auto;background:#fff;border-radius:10px;border:1px solid var(--line)}
+  .fb.open .fbbody{display:block}
+  .fb.open .fbtoggle{background:var(--ink)}
+}
 #stage{grid-column:2;grid-row:1/3;position:relative;overflow:hidden;min-width:0}
 
 #head h1,#head h2{font:400 34px/1.4 var(--disp);text-wrap:balance}
@@ -249,6 +288,12 @@ code{font-size:.94em;background:var(--mist);padding:1px 5px;border-radius:4px;ov
   .bars{font-size:16.5px}
   .back{padding:10px 0}
   .btn{min-height:46px}
+  .visitsin{padding:24px 18px 26px;display:block}
+  .visits h2{font-size:24px;margin-bottom:12px}
+  .visits dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+  .visits dl div:first-child{grid-column:1/3}
+  .visits dd b{font-size:46px}
+  .visits dl div+div dd b{font-size:32px}
   .soilin{display:block;padding:200px 18px 44px}
   .soil h2{font-size:clamp(19px,6.3vw,32px)}
   .soil p{font-size:17px}
@@ -262,6 +307,13 @@ code{font-size:.94em;background:var(--mist);padding:1px 5px;border-radius:4px;ov
   #stage{height:min(94vw,66dvh);overflow:hidden}
   #list{padding:12px 18px 30px;overflow:visible}
   .legend{position:static;padding:10px 18px 18px;background:none}
+  .fb{margin:4px 18px 10px;border:1px solid var(--line);border-radius:10px}
+  .fbtoggle{display:block;width:100%;min-height:52px;padding:10px 16px;border:0;border-radius:10px;background:#fff;color:var(--water);font-weight:600;font-size:17px;text-align:left;cursor:pointer}
+  .fbtoggle::after{content:'+';float:right;font-size:22px;line-height:1}
+  .fb.open .fbtoggle::after{content:'–'}
+  .fbbody{display:none;padding:0 16px 20px}
+  .fb.open .fbbody{display:block}
+  .fb h2{display:none}
   #head{background:none}
   #legendM{display:block}
   footer{padding:22px 18px}
@@ -273,7 +325,7 @@ code{font-size:.94em;background:var(--mist);padding:1px 5px;border-radius:4px;ov
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#/"><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><span>กรมการพัฒนาชุมชน กระทรวงมหาดไทย</span><span class="seen" id="seen"></span></a>
+  <a class="brand" href="#/"><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><span>กรมการพัฒนาชุมชน กระทรวงมหาดไทย</span></a>
   <nav class="nav" aria-label="แถบเมนู">
     <a class="par" href="https://pmcdlclampangj.github.io/DashboardPAR70/" target="_blank" rel="noopener" title="งานวิจัย PAR70 ศูนย์ศึกษาและพัฒนาชุมชนลำปาง ด้านเครือข่ายการพัฒนาดิน (เปิดในแท็บใหม่)"><svg class="pic" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="iC"><circle cx="32" cy="32" r="30"/></clipPath><g clip-path="url(#iC)"><rect width="64" height="64" fill="#FFF8E4"/><path d="M0 36q16-5 32 0t32 0V64H0Z" fill="#5A3420"/><path d="M0 46q16-4 32 0t32 0V64H0Z" fill="#8C4A27"/><path d="M0 55q16-4 32 0t32 0V64H0Z" fill="#B87443"/></g><path d="M32 38V20" stroke="#3F7F38" stroke-width="3.6" stroke-linecap="round"/><path d="M32 25C31 14 22 11 13 12C14 22 22 27 32 25Z" fill="#5E9A48"/><path d="M32 20C33 10 41 6 50 7C50 17 42 23 32 20Z" fill="#7DB451"/><path d="M32 38v9M32 41l-7 6M32 41l7 6" stroke="#F0D6B0" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="32" cy="32" r="30" fill="none" stroke="#16304A" stroke-width="2.5"/></svg><span><b>งานวิจัย PAR70</b>ด้านเครือข่ายการพัฒนาดิน</span></a>
   </nav>
@@ -293,6 +345,28 @@ code{font-size:.94em;background:var(--mist);padding:1px 5px;border-radius:4px;ov
     <div class="legend" id="legendD"></div>
   </section>
   <div class="legend" id="legendM"></div>
+  <aside class="fb" id="fb" aria-labelledby="fbT">
+    <button type="button" class="fbtoggle" id="fbToggle" aria-expanded="false" aria-controls="fbBody">แจ้งปรับปรุงข้อมูล</button>
+    <div class="fbbody" id="fbBody">
+      <h2 id="fbT">แจ้งปรับปรุงข้อมูล</h2>
+      <p class="fbintro">พบตัวเลขไม่ตรง หรือมีข้อมูลเพิ่มเติม แจ้งศูนย์ฯ ได้ที่นี่ เจ้าหน้าที่จะนำไปตรวจสอบและปรับปรุง</p>
+      <form id="fbForm" novalidate>
+        <div class="two">
+          <label>จังหวัด<select id="fbProv"><option value="">ไม่ระบุ</option></select></label>
+          <label>อำเภอ<select id="fbDist" disabled><option value="">ไม่ระบุ</option></select></label>
+        </div>
+        <label>เรื่อง<select id="fbTopic"><option>แปลงโคก หนอง นา</option><option>ผู้ประกอบการโอทอป</option><option>ศูนย์เรียนรู้และกิจกรรมพัฒนาชุมชน</option><option>อื่น ๆ</option></select></label>
+        <label>รายละเอียด<textarea id="fbMsg" rows="5" maxlength="1000" required aria-describedby="fbCount" placeholder="เช่น อำเภอแม่ทะมีแปลงโคก หนอง นา 25 แปลง ไม่ใช่ 20 แปลง"></textarea></label>
+        <p class="fbcount" id="fbCount">0/1,000 ตัวอักษร</p>
+        <label>ชื่อหรือหน่วยงาน (ไม่บังคับ)<input id="fbName" maxlength="100" autocomplete="organization"></label>
+        <label>ช่องทางติดต่อกลับ (ไม่บังคับ)<input id="fbContact" maxlength="150" placeholder="เบอร์โทร อีเมล หรือ LINE ID"></label>
+        <p class="fbnote">ช่องทางติดต่อไม่แสดงบนหน้าเว็บ ใช้เพื่อสอบถามเพิ่มเติมเรื่องนี้เท่านั้น</p>
+        <div class="hp" aria-hidden="true"><label>เว็บไซต์<input id="fbHp" tabindex="-1" autocomplete="off"></label></div>
+        <button class="fbsend" id="fbSend">ส่งความคิดเห็น</button>
+        <p class="fbstatus" id="fbStatus" role="status"></p>
+      </form>
+    </div>
+  </aside>
   <section id="list"></section>
 </main>
 
@@ -308,12 +382,15 @@ code{font-size:.94em;background:var(--mist);padding:1px 5px;border-radius:4px;ov
   </div>
 </section>
 
-<footer>
-  <div class="views" id="views">
-    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="15" r="8" fill="#F6BE3B"/><path d="M2 42c0-11 6-17 15-17s15 6 15 17z" fill="#F6BE3B"/><circle cx="34" cy="18" r="6.5" fill="#ACCB7B"/><path d="M35 42c0-8-2-12-5-15 9-2 16 4 16 15z" fill="#ACCB7B"/></svg>
-    <div id="viewsTx"></div>
+<section class="visits" id="views" aria-labelledby="visitsT">
+  <div class="visitsin">
+    <h2 id="visitsT"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="15" r="8" fill="#F6BE3B"/><path d="M2 42c0-11 6-17 15-17s15 6 15 17z" fill="#F6BE3B"/><circle cx="34" cy="18" r="6.5" fill="#ACCB7B"/><path d="M35 42c0-8-2-12-5-15 9-2 16 4 16 15z" fill="#ACCB7B"/></svg><span>ผู้เข้าชมเว็บไซต์</span></h2>
+    <div id="viewsTx" aria-live="polite"></div>
   </div>
-  <p><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><br>เลขที่ 83 หมู่ 10 ถนนลำปาง–เชียงใหม่ ตำบลปงแสนทอง อำเภอเมืองลำปาง จังหวัดลำปาง 52100<br>โทรศัพท์ <a href="tel:054829768">054-829768</a> เว็บไซต์ <a href="https://training-lampang.cdd.go.th">training-lampang.cdd.go.th</a><br>เวอร์ชัน 12 ปรับปรุง 17 ธ.ค. 2569</p>
+</section>
+
+<footer>
+  <p><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><br>เลขที่ 83 หมู่ 10 ถนนลำปาง–เชียงใหม่ ตำบลปงแสนทอง อำเภอเมืองลำปาง จังหวัดลำปาง 52100<br>โทรศัพท์ <a href="tel:054829768">054-829768</a> เว็บไซต์ <a href="https://training-lampang.cdd.go.th">training-lampang.cdd.go.th</a><br>เวอร์ชัน 14 ปรับปรุง 18 ธ.ค. 2569</p>
   <p>CLM คือพื้นที่เรียนรู้ชุมชนต้นแบบระดับตำบล ขนาด 10–15 ไร่ ส่วน HLM คือพื้นที่ครัวเรือนต้นแบบ ขนาด 1 ไร่ หรือ 3 ไร่<br>ขอบเขตจังหวัดและอำเภอจาก <a href="https://github.com/chingchai/OpenGISData-Thailand">OpenGISData-Thailand</a> (CC BY 4.0) ปรับเส้นให้เรียบเพื่อแสดงผล ไม่ใช้อ้างอิงแนวเขต</p>
 </footer>
 
@@ -1157,6 +1234,7 @@ function rerender(keep) {   // วาดใหม่โดยคงส่วน�
   open.forEach(function (id) { if ($(id)) $(id).open = true; });
 }
 function setTheme(t) {
+  setTimeout(fbFollow);
   theme = t; rerender();
   var b = document.querySelector('.stat.' + t); if (b) b.focus({ preventScroll: true });
 }
@@ -1166,6 +1244,7 @@ function route(still) {
   cur.p = P[m[1]] ? m[1] : null;
   cur.d = cur.p && D[m[2]] && D[m[2]].p.id === cur.p ? m[2] : null;
   setScale();
+  fbFollow();
   tip.style.visibility = 'hidden';
   drawMap(); panel(); leave();
   if (still === true || was !== cur.p) go(frame(cur.p ? P[cur.p].b : [0, 0, MAP.w, MAP.h]), still === true); else labels();
@@ -1207,6 +1286,45 @@ function apply(payload, label) {
   status(label, t, r.used === 0 || r.bad.length > 0);
   route(true);
 }
+/* กล่องแจ้งปรับปรุงข้อมูล: ส่งไปเก็บใน Google Sheets ผ่าน Code-feedback.gs (แยกจากตัวนับยอดวิว) */
+var fbTouched = false, fbLink = (/https:\/\/script\.google\.com\/[^\s?#]+\/exec/.exec(FEEDBACK_URL) || [''])[0];
+function fbStatus(t, kind) { $('fbStatus').textContent = t; $('fbStatus').className = 'fbstatus ' + (kind || ''); }
+function fbDistricts() {
+  var p = P[$('fbProv').value], d = $('fbDist'), keep = d.value;
+  d.innerHTML = '<option value="">ไม่ระบุ</option>' + (p ? p.a.slice().sort(function (x, y) { return x.n.localeCompare(y.n, 'th'); }).map(function (a) { return '<option value="' + a.id + '">' + esc(a.n) + '</option>'; }).join('') : '');
+  d.disabled = !p; if (p && D[keep] && D[keep].p === p) d.value = keep;
+}
+function fbFollow() {   // ตั้งจังหวัดและอำเภอตามหน้าที่เปิดอยู่ จนกว่าผู้ใช้จะเลือกเอง
+  if (fbTouched) return;
+  $('fbProv').value = cur.p || ''; fbDistricts(); $('fbDist').value = cur.d || '';
+  $('fbTopic').selectedIndex = theme === 'otop' ? 1 : 0;
+}
+$('fbProv').innerHTML += MAP.p.map(function (p) { return '<option value="' + p.id + '">' + esc(p.n) + '</option>'; }).join('');
+['fbProv', 'fbDist', 'fbTopic'].forEach(function (id) { $(id).addEventListener('change', function () { fbTouched = true; if (id === 'fbProv') fbDistricts(); }); });
+$('fbMsg').addEventListener('input', function () { $('fbCount').textContent = fmt(this.value.length) + '/1,000 ตัวอักษร'; });
+$('fbToggle').onclick = function () { var open = !$('fb').classList.contains('open'); $('fb').classList.toggle('open', open); this.setAttribute('aria-expanded', open); if (open) $('fbMsg').focus(); };
+if (!fbLink) { $('fbSend').disabled = true; $('fbSend').classList.add('off'); $('fbForm').insertAdjacentHTML('beforebegin', '<p class="fbstatus bad">ระบบรับความคิดเห็นกำลังจะเปิดใช้ ระหว่างนี้แจ้งศูนย์ฯ ได้ที่ โทร <span style="white-space:nowrap">054-829768</span></p>'); }
+$('fbForm').onsubmit = function (e) {
+  e.preventDefault();
+  var msg = $('fbMsg').value.trim(), wait = 0, K = 'ksn-fb-last';
+  if (msg.length < 5) { fbStatus('พิมพ์รายละเอียดอย่างน้อย 5 ตัวอักษร', 'bad'); $('fbMsg').focus(); return; }
+  if (!fbLink) { fbStatus('ระบบรับความคิดเห็นยังไม่เปิดใช้ ติดต่อศูนย์ฯ โทร 054-829768', 'bad'); return; }
+  try { wait = 30000 - (Date.now() - (+localStorage.getItem(K) || 0)); } catch (err) {}
+  if (wait > 0) { fbStatus('เพิ่งส่งไปเมื่อสักครู่ ส่งได้อีกครั้งใน ' + Math.ceil(wait / 1000) + ' วินาที', 'bad'); return; }
+  var p = P[$('fbProv').value], d = D[$('fbDist').value];
+  var body = { action: 'feedback', province: p ? p.n : '', district: d ? d.n : '', topic: $('fbTopic').value, message: msg, name: $('fbName').value.trim(), contact: $('fbContact').value.trim(), website: $('fbHp').value, page: (location.hash || '#/') + ' v14' };
+  $('fbSend').disabled = true; fbStatus('กำลังส่ง', '');
+  getJson(fbLink, { method: 'POST', body: JSON.stringify(body) }, 20000).then(function (j) {
+    if (!j.ok) throw new Error(j.error || 'ส่งไม่สำเร็จ');
+    try { localStorage.setItem(K, Date.now()); } catch (err) {}
+    $('fbMsg').value = ''; $('fbCount').textContent = '0/1,000 ตัวอักษร';
+    fbStatus('ส่งแล้ว ศูนย์ฯ ได้รับข้อความแล้ว ขอบคุณที่ช่วยปรับปรุงข้อมูล', 'good');
+  }).catch(function (err) {
+    var known = /สั้นเกินไป|จำนวนมาก/.test(err.message);
+    fbStatus((known ? err.message : 'ส่งไม่สำเร็จ ตรวจการเชื่อมต่อแล้วลองใหม่ หรือโทร 054-829768') + ' ข้อความยังอยู่ในช่อง', 'bad');
+  }).then(function () { $('fbSend').disabled = false; });
+};
+
 /* โอทอป: แสดงชุดที่ฝังไว้ก่อน แล้วแทนด้วยตัวเลขล่าสุดจากชีต */
 function otopState(t, bad) { if (!ADMIN) return; $('omsg').textContent = 'ข้อมูลโอทอป: ' + t; $('omsg').className = bad ? 'msg bad' : 'msg'; }
 function loadOtop() {
@@ -1246,37 +1364,53 @@ function loadKnn() {
 /* ยอดผู้เข้าชม */
 var viewTicket = 0;
 function viewsState(t, bad) { if (!ADMIN) return; $('vmsg').textContent = 'ตัวนับยอดวิว: ' + t; $('vmsg').className = bad ? 'msg bad' : 'msg'; }
-function viewsShow(v) {   // v ว่าง = ยังไม่มียอด แสดงขีดแทนตัวเลข
+function viewsShow(v, wait) {   // v ว่าง = ยังไม่มียอด
   var n = function (x) { return v && x != null ? fmt(x) : '–'; };
   var d = v && v.since && new Date(v.since + 'T00:00:00Z').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-  $('seen').textContent = 'เข้าชมแล้ว ' + n(v && v.total) + ' ครั้ง';
-  $('viewsTx').innerHTML = '<dl>' + [['เข้าชมทั้งหมด', 'total'], ['วันนี้', 'today'], ['เดือนนี้', 'month']].map(function (x) { return '<div><dt>' + x[0] + '</dt><dd><b>' + n(v && v[x[1]]) + '</b> ครั้ง</dd></div>'; }).join('') + '</dl>' + (d ? 'นับตั้งแต่ ' + esc(d) : '');
+  $('viewsTx').innerHTML = '<dl>' + [['เข้าชมทั้งหมด', 'total'], ['วันนี้', 'today'], ['เดือนนี้', 'month']].map(function (x) { return '<div><dt>' + x[0] + '</dt><dd><b>' + n(v && v[x[1]]) + '</b>ครั้ง</dd></div>'; }).join('') + '</dl>' +
+    (wait === 'retry' ? '<p class="since">ยังโหลดยอดล่าสุดไม่ได้ <button type="button" id="viewsRetry">โหลดอีกครั้ง</button></p>' : wait ? '<p class="since">กำลังโหลดยอดล่าสุด</p>' : d ? '<p class="since">นับตั้งแต่ ' + esc(d) + '</p>' : '');
+  if ($('viewsRetry')) $('viewsRetry').onclick = function () { countViews(true); };
 }
-// ยอดล่าสุดที่เครื่องนี้เคยเห็น ใช้แสดงระหว่างรอหรือเมื่ออ่านยอดไม่ได้ (เฉพาะยอดรวม เพราะยอดวันนี้และเดือนนี้อาจเปลี่ยนไปแล้ว)
-function viewsLast() { try { var v = JSON.parse(localStorage.getItem('ksn-views')); return v && v.link === link ? { total: v.total, since: v.since } : null; } catch (e) { return null; } }
+// ยอดล่าสุดที่เครื่องนี้เคยเห็น แสดงทันทีระหว่างรอ (ยอดวันนี้และเดือนนี้ใช้เฉพาะวันเดียวกัน)
+function viewsLast() {
+  try {
+    var v = JSON.parse(localStorage.getItem('ksn-views')), t = new Date().toDateString();
+    return v && v.link === link ? { total: v.total, since: v.since, today: v.day === t ? v.today : null, month: v.day === t ? v.month : null } : null;
+  } catch (e) { return null; }
+}
+function viewsKeep(v) { try { localStorage.setItem('ksn-views', JSON.stringify({ link: link, total: v.total, since: v.since, today: v.today, month: v.month, day: new Date().toDateString() })); } catch (e) {} }
 function viewsNote(t) { viewsState(t, !!link); viewsShow(viewsLast()); }
-function countViews() {
-  var me = ++viewTicket, now = Date.now(), last = 0, K = 'ksn-last-view';
+// ขอข้อมูลพร้อมกำหนดเวลา ถ้าไม่ตอบใน 15 วินาทีถือว่าไม่สำเร็จ
+function getJson(url, opt, ms) {
+  var ctl = window.AbortController ? new AbortController() : null, timer = ctl && setTimeout(function () { ctl.abort(); }, ms || 15000);
+  opt = opt || {}; if (ctl) opt.signal = ctl.signal;
+  return fetch(url, opt).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) { clearTimeout(timer); return j; }, function (e) { clearTimeout(timer); throw e; });
+}
+function countViews(again) {
+  var me = ++viewTicket, now = Date.now(), last = 0, K = 'ksn-last-view', tries = 0;
   if (!link) { viewsNote('ยอดผู้เข้าชมจะเริ่มนับเมื่อเชื่อม Google'); return; }
   try { last = +localStorage.getItem(K) || 0; } catch (e) {}
-  viewsShow(viewsLast());
-  var add = !ADMIN && !(now - last < 18e5 && now >= last);
+  viewsShow(viewsLast(), true);
+  var add = !again && !ADMIN && !(now - last < 18e5 && now >= last);
   if (add) try { localStorage.setItem(K, now); } catch (e) {}
-  fetch(link + '?view=' + (add ? 'add' : 'read') + '&t=' + now, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) {
-    if (me !== viewTicket) return;
-    if (j.ok && !j.views) { if (add) try { localStorage.removeItem(K); } catch (e) {} viewsNote('ต้องวาง Code.gs ชุดใหม่และ Deploy เป็น New version ก่อน ยอดจึงจะเริ่มนับ'); return; }
-    if (!j.ok) throw new Error(j.error);
-    var v = j.views;
-    viewsState('ทำงานปกติ ยอดทั้งหมด ' + fmt(v.total) + ' ครั้ง');
-    viewsShow(v);
-    try { localStorage.setItem('ksn-views', JSON.stringify({ link: link, total: v.total, since: v.since })); } catch (e) {}
-  }).catch(function (e) {
-    if (me !== viewTicket) return;
-    viewsState('อ่านยอดไม่ได้ ตรวจว่า Who has access เป็น Anyone และ Deploy เป็น New version หลังวางโค้ดใหม่ (' + e.message + ')', true);
-    if (add) try { localStorage.removeItem(K); } catch (e) {}
-    viewsShow(viewsLast());
-  });
+  (function ask() {
+    // ครั้งแรกนับวิว ครั้งที่ลองซ้ำแค่อ่านยอด เพื่อไม่ให้นับซ้ำ
+    getJson(link + '?view=' + (add && !tries ? 'add' : 'read') + '&t=' + Date.now(), { cache: 'no-store' }).then(function (j) {
+      if (me !== viewTicket) return;
+      if (j.ok && !j.views) { if (add) try { localStorage.removeItem(K); } catch (e) {} viewsNote('ต้องวาง Code.gs ชุดใหม่และ Deploy เป็น New version ก่อน ยอดจึงจะเริ่มนับ'); return; }
+      if (!j.ok) throw new Error(j.error);
+      viewsState('ทำงานปกติ ยอดทั้งหมด ' + fmt(j.views.total) + ' ครั้ง');
+      viewsShow(j.views); viewsKeep(j.views);
+    }).catch(function (e) {
+      if (me !== viewTicket) return;
+      if (++tries < 3) { setTimeout(ask, tries * 3000); return; }
+      viewsState('อ่านยอดไม่ได้ ตรวจว่า Who has access เป็น Anyone และ Deploy เป็น New version หลังวางโค้ดใหม่ (' + e.message + ')', true);
+      if (add) try { localStorage.removeItem(K); } catch (e2) {}
+      viewsShow(viewsLast(), 'retry');
+    });
+  })();
 }
+
 function load() {
     var me = ++ticket;
   if (!link) { data = builtIn(); status('ฐานข้อมูลโคก หนอง นา', 'ยังไม่ได้เชื่อม Google Drive หน้านี้แสดงยอดจากชีตฐานข้อมูลโคก หนอง นา'); route(true); return; }
