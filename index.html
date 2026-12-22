@@ -33,6 +33,9 @@
    9) WOMEN_URL  ลิงก์ CSV ของชีตกองทุนพัฒนาบทบาทสตรี ใช้เฉพาะ 8 จังหวัด อ่านล่าสุดทุกครั้งที่เปิด ถ้าอ่านไม่ได้จะใช้ชุดที่ฝังไว้
       WOMEN_MONEY1, WOMEN_MONEY2  ชื่อของเงิน (บาท) คอลัมน์แรกและคอลัมน์สุดท้ายในชีต ซึ่งในชีตไม่มีหัวตาราง
       WOMEN_MONEY2 ว่างไว้ = ยังไม่แสดงคอลัมน์สุดท้าย ใส่ชื่อที่ถูกต้องระหว่าง ' ' แล้วจะแสดงเอง
+
+   10) MOTHER_URL  ลิงก์ CSV ของชีตกองทุนแม่ของแผ่นดิน (จังหวัด, จำนวน) อ่านล่าสุดทุกครั้งที่เปิด ถ้าอ่านไม่ได้จะใช้ชุดที่ฝังไว้
+      MOTHER_UNIT  หน่วยของจำนวนในชีต
    ============================================================ */
 var MENU_LINKS = {
   otop:   'https://pmcdlclampangj.github.io/OTOPonestopservice/',   // 1 OTOP One Stop Service
@@ -62,6 +65,9 @@ var OTOP_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSmydEmHsblpDHr3
 var WOMEN_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR5NTyefzBevqmznxwb1ZJa5l9hyN2sFme9C1tVFBVmQT-2l3aYgj2v4rnE6sXnLbhi3mlNMbMDEXIT/pub?gid=0&single=true&output=csv';
 var WOMEN_MONEY1 = 'เงินสนับสนุน';
 var WOMEN_MONEY2 = '';
+
+var MOTHER_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR3kuUMiB88evDjG4tF5IYt23I-ljcj2ggtpZCJhaY4Fd2IINWbw8gu0ItsK_GN7g/pub?gid=899690868&single=true&output=csv';
+var MOTHER_UNIT = 'กองทุน';
 
 var CDD_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQN-7qS5fDPbSOSFjfYK1YoAHQ7AQF0U18IGX3NkJOKWTsBoaVXwHMeEda0yoFu6Q/pub?gid=685175419&single=true&output=csv';
 
@@ -132,7 +138,7 @@ h1,h2,h3,p,ol,ul{margin:0}
 .srcbtn small{display:block;font-size:13px;color:#C9D8E2}
 .top :focus-visible{outline-color:#fff}
 
-main{position:relative;display:grid;grid-template-columns:minmax(340px,410px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:calc(100dvh - 236px - var(--mh,62px));min-height:740px}
+main{position:relative;display:grid;grid-template-columns:minmax(340px,410px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:calc(100dvh - 236px - var(--mh,62px));min-height:800px}
 .menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 16px;background:#2E180D}
 .mi{display:flex;align-items:center;gap:10px;min-height:62px;padding:8px 16px;color:#F4E7D6;text-decoration:none;font-size:15px;font-weight:600;line-height:1.4;border-bottom:4px solid transparent;border-top:4px solid transparent}
 .mi+.mi{box-shadow:inset 1px 0 0 rgba(244,231,214,.14)}
@@ -245,6 +251,14 @@ main{position:relative;display:grid;grid-template-columns:minmax(340px,410px) mi
 .stat.women .x strong{font-weight:600;font-size:17px;color:var(--ink)}
 .stat.women small{font-weight:400}
 .stat.women[aria-pressed=true]{border-color:#9C3F78}
+.rowhead span{white-space:nowrap}.rowhead span:last-child{margin-left:-14px}
+.stat.mother{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;padding:5px 12px}
+.stat.mother b{font-size:26px}.stat.mother b small{display:inline;font:400 14px var(--body)}
+.stat.mother>span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#7C68B8}
+.stat.mother[aria-pressed=true]{border-color:#5A4696}
+.srcbox.m{margin-top:22px;padding:2px 14px 12px;border-left:5px solid #7C68B8;background:#F1EEF9;border-radius:0 8px 8px 0}
+.srcbox.m em,#mother summary{color:#4F3D8A}.srcbox.m .sub{margin-top:12px}.srcbox.m .bars i,.bars.m i{background:#7C68B8}
+#mother{margin-top:18px}
 .srcbox.w{margin-top:22px;padding:2px 14px 12px;border-left:5px solid #C2649B;background:#FAEFF5;border-radius:0 8px 8px 0}
 .srcbox.w em,#women summary{color:#8A2F66}.srcbox.w .sub{margin-top:12px}
 #women{margin-top:18px}#women .years td,#women .years th{padding:7px 6px}#women .sum th,#women .sum td{border-bottom:0}
@@ -292,11 +306,13 @@ dl.types dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-spa
 #tip li small{display:block;font-size:13px;color:#C9D8E2}
 #tip .k i{background:#ACCB7B}#tip .k em{color:#BFDB8F}
 #tip .o i{background:#8FC0E0}#tip .o em{color:#A6CFEA}
+#tip .m i{background:#BDB0E6}#tip .m em{color:#CFC5F0}
 #tip .w i{background:#E8A5CB}#tip .w em{color:#F0BBD8}
 #tip .c i{background:#F2B84B}#tip .c em{color:#F6C866}
 #tip dl{margin:6px 0 0;font-size:13px}
 #tip dl div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
 #tip dt{color:#C9D8E2}#tip dd{margin:0;font-weight:600;text-align:right;white-space:nowrap}
+@media (max-height:800px){#tip li{padding:5px 0}#tip li b{font-size:22px}#tip .c dl{display:none}}
 #tip p{font-size:14px;line-height:1.55;color:#D4E0E8}
 
 footer{background:var(--ink);color:#C9D8E2;padding:26px 32px;font-size:14px;display:flex;flex-wrap:wrap;gap:12px 56px}
@@ -431,7 +447,7 @@ code{font-size:.94em;background:var(--mist);padding:1px 5px;border-radius:4px;ov
           <label>จังหวัด<select id="fbProv"><option value="">ไม่ระบุ</option></select></label>
           <label>อำเภอ<select id="fbDist" disabled><option value="">ไม่ระบุ</option></select></label>
         </div>
-        <label>เรื่อง<select id="fbTopic"><option>แปลงโคก หนอง นา</option><option>ผู้ประกอบการโอทอป</option><option>ศูนย์เรียนรู้และกิจกรรมพัฒนาชุมชน</option><option>กองทุนพัฒนาบทบาทสตรี</option><option>อื่น ๆ</option></select></label>
+        <label>เรื่อง<select id="fbTopic"><option>แปลงโคก หนอง นา</option><option>ผู้ประกอบการโอทอป</option><option>ศูนย์เรียนรู้และกิจกรรมพัฒนาชุมชน</option><option>กองทุนพัฒนาบทบาทสตรี</option><option>กองทุนแม่ของแผ่นดิน</option><option>อื่น ๆ</option></select></label>
         <label>รายละเอียด<textarea id="fbMsg" rows="5" maxlength="1000" required aria-describedby="fbCount" placeholder="เช่น อำเภอแม่ทะมีแปลงโคก หนอง นา 25 แปลง ไม่ใช่ 20 แปลง"></textarea></label>
         <p class="fbcount" id="fbCount">0/1,000 ตัวอักษร</p>
         <label>ชื่อหรือหน่วยงาน (ไม่บังคับ)<input id="fbName" maxlength="100" autocomplete="organization"></label>
@@ -466,7 +482,7 @@ code{font-size:.94em;background:var(--mist);padding:1px 5px;border-radius:4px;ov
 </section>
 
 <footer>
-  <p><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><br>เลขที่ 83 หมู่ 10 ถนนลำปาง–เชียงใหม่ ตำบลปงแสนทอง อำเภอเมืองลำปาง จังหวัดลำปาง 52100<br>โทรศัพท์ <a href="tel:054829768">054-829768</a> เว็บไซต์ <a href="https://training-lampang.cdd.go.th">training-lampang.cdd.go.th</a><br>เวอร์ชัน 19 ปรับปรุง 22 ธ.ค. 2569</p>
+  <p><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><br>เลขที่ 83 หมู่ 10 ถนนลำปาง–เชียงใหม่ ตำบลปงแสนทอง อำเภอเมืองลำปาง จังหวัดลำปาง 52100<br>โทรศัพท์ <a href="tel:054829768">054-829768</a> เว็บไซต์ <a href="https://training-lampang.cdd.go.th">training-lampang.cdd.go.th</a><br>เวอร์ชัน 20 ปรับปรุง 22 ธ.ค. 2569</p>
   <p>CLM คือพื้นที่เรียนรู้ชุมชนต้นแบบระดับตำบล ขนาด 10–15 ไร่ ส่วน HLM คือพื้นที่ครัวเรือนต้นแบบ ขนาด 1 ไร่ หรือ 3 ไร่<br>ขอบเขตจังหวัดและอำเภอจาก <a href="https://github.com/chingchai/OpenGISData-Thailand">OpenGISData-Thailand</a> (CC BY 4.0) ปรับเส้นให้เรียบเพื่อแสดงผล ไม่ใช้อ้างอิงแนวเขต</p>
 </footer>
 
@@ -527,6 +543,15 @@ code{font-size:.94em;background:var(--mist);padding:1px 5px;border-radius:4px;ov
 5805,6,6,1,0,ท่าผาปุ้ม:5|ห้วยห้อม:3|แม่ลาหลวง:3|แม่ลาน้อย:2
 5806,3,2,0,0,แม่คะตวน:3|สบเมย:1|แม่สวด:1
 5807,2,2,0,0,ถ้ำลอด:3|ปางมะผ้า:1</script>
+<script type="text/plain" id="motherSnap">ข้อมูลกองทุนแม่รายจังหวัด,
+ลำปาง,381
+ลำพูน,298
+เชียงใหม่,737
+แม่ฮ่องสอน,284
+แพร่,320
+น่าน,402
+พะเยา,297
+เชียงราย,443</script>
 <script type="text/plain" id="womenSnap">"39","ลำปาง","251,906 คน/องค์กร","604 โครงการ","220,429,624 บาท","239,368 บาท"
 "40","เชียงราย","331,504 คน/องค์กร","378 โครงการ","309,136,303 บาท","772,188 บาท"
 "41","เชียงใหม่","492,378 คน/องค์กร","447 โครงการ","311,664,952 บาท","565,382 บาท"
@@ -1105,6 +1130,28 @@ function womenTable() {
   var row = function (n, w, c) { return '<tr' + (c ? ' class="sum"' : '') + '><th scope="row">' + esc(n) + '</th>' + cols.map(function (k) { return '<td>' + (c ? '<b>' : '') + (w[k[1]] == null ? '–' : k[2](w[k[1]])) + (c ? '</b>' : '') + '</td>'; }).join('') + '</tr>'; };
   return '<div class="scroll"><table class="years"><thead><tr><th scope="col">จังหวัด</th>' + cols.map(function (k) { return '<th scope="col">' + esc(k[0]) + '</th>'; }).join('') + '</tr></thead><tbody>' + MAP.p.map(function (p) { return row(p.n, WOMEN[p.id]); }).join('') + row('รวม', womenAll(), 1) + '</tbody></table></div>';
 }
+/* ---------- กองทุนแม่ของแผ่นดิน (ระดับจังหวัด) ---------- */
+function parseMother(text) {   // แต่ละแถว: ชื่อจังหวัด แล้วตามด้วยจำนวน
+  var out = {};
+  parseCsv(text).forEach(function (r) {
+    var i = r.findIndex(function (c) { return findProv(c); }); if (i < 0) return;
+    var p = findProv(r[i]), v = r.slice(i + 1).map(function (c) { return c.replace(/[^\d.]/g, ''); }).filter(Boolean)[0];
+    if (v && isFinite(v) && out[p.id] == null) out[p.id] = +v;
+  });
+  return Object.keys(out).length === 8 ? out : null;
+}
+var MOTHER = parseMother($('motherSnap').textContent), MNAME = 'กองทุนแม่ของแผ่นดิน';
+function motherAll() { return MAP.p.reduce(function (n, p) { return n + MOTHER[p.id]; }, 0); }
+function motherBlock(p) {
+  return '<section class="srcbox m"><h3 class="sub"><em>' + MNAME + '</em>จังหวัด' + esc(p.n) + '</h3><p class="total"><b>' + fmt(MOTHER[p.id]) + '</b>' + esc(MOTHER_UNIT) + '</p><p class="note">ร้อยละ ' + (MOTHER[p.id] / motherAll() * 100).toFixed(1) + ' ของ 8 จังหวัดภาคเหนือตอนบน (' + fmt(motherAll()) + ' ' + esc(MOTHER_UNIT) + ') ข้อมูลระดับจังหวัด ไม่มีรายอำเภอ</p></section>';
+}
+function motherBars() {
+  var a = MAP.p.slice().sort(function (x, y) { return MOTHER[y.id] - MOTHER[x.id]; }), top = MOTHER[a[0].id];
+  return barRows(a.map(function (p) { return [p.n, '<b>' + fmt(MOTHER[p.id]) + '</b> ' + esc(MOTHER_UNIT), MOTHER[p.id] / top * 100]; })).replace('class="bars"', 'class="bars m"') + '<p class="note">รวม 8 จังหวัด ' + fmt(motherAll()) + ' ' + esc(MOTHER_UNIT) + '</p>';
+}
+function motherTile() {
+  return '<button type="button" class="stat mother" data-theme="mother" aria-pressed="' + (theme === 'mother') + '"><b>' + fmt(cur.p ? MOTHER[cur.p] : motherAll()) + ' <small>' + esc(MOTHER_UNIT) + '</small></b><span><em>กองทุนแม่</em><em>ของแผ่นดิน</em>' + (cur.d ? '<small>ทั้งจังหวัด</small>' : '') + '</span></button>';
+}
 function centers(c) { return c && (c.loan != null || c.dept != null) ? (c.loan || 0) + (c.dept || 0) : null; }
 function minText(m) { return m == null ? '' : m < 60 ? m + ' นาที' : Math.floor(m / 60) + ' ชม.' + (m % 60 ? ' ' + (m % 60) + ' นาที' : ''); }
 function cddRows(c) {   // [ชื่อ, ค่า] ข้อมูลอื่นจากแหล่งเดียวกัน
@@ -1118,7 +1165,7 @@ var SRC = { k: 'ฐานข้อมูลโคก\u00A0หนอง\u00A0น�
 function otopStat(a) { var o = a.a ? OTOP.p[a.id] : OTOP.d[a.id]; return { total: o ? o.n : null, o: o, plots: [] }; }
 function knnStat(a) { return a.a ? provStat(a.id) : distStat(a.id); }
 var theme = 'knn';
-function statOf(a) { return theme === 'women' ? womenStat(a) : theme === 'otop' ? otopStat(a) : knnStat(a); }
+function statOf(a) { return theme === 'mother' ? { total: a.a ? MOTHER[a.id] : null, provOnly: !a.a, plots: [] } : theme === 'women' ? womenStat(a) : theme === 'otop' ? otopStat(a) : knnStat(a); }
 
 /* ---------- สีและคำอธิบาย ---------- */
 function scale(vals, fixed) {
@@ -1143,7 +1190,7 @@ function legend(sc, stats) {
   if (stats.some(function (s) { return s.part; })) it.push([swatch({ total: 1, part: 1 }), 'มีบางอำเภอ']);
   if (stats.some(function (s) { return s.total == null; })) it.push([swatch({ total: null }), stats.some(function (s) { return s.provOnly; }) ? 'มีเฉพาะยอดจังหวัด' : 'รอข้อมูล']);
   var yr = yearLabel([].concat.apply([], stats.map(function (s) { return s.years ? yearList(s) : s.plots.map(function (x) { return x.fy; }); })));
-  var h = '<p>' + (theme === 'women' ? 'สมาชิก' + WNAME : theme === 'otop' ? 'ผู้ประกอบการโอทอป (ราย)' : 'แปลงโคก\u00A0หนอง\u00A0นา' + (yr ? ' ' + esc(yr) : '')) + '</p><ul>' + it.map(function (x) { return '<li><span class="sw" style="background:' + x[0] + '"></span>' + x[1] + '</li>'; }).join('') + '</ul>';
+  var h = '<p>' + (theme === 'mother' ? MNAME + ' (' + esc(MOTHER_UNIT) + ')' : theme === 'women' ? 'สมาชิก' + WNAME : theme === 'otop' ? 'ผู้ประกอบการโอทอป (ราย)' : 'แปลงโคก\u00A0หนอง\u00A0นา' + (yr ? ' ' + esc(yr) : '')) + '</p><ul>' + it.map(function (x) { return '<li><span class="sw" style="background:' + x[0] + '"></span>' + x[1] + '</li>'; }).join('') + '</ul>';
   $('legendD').innerHTML = $('legendM').innerHTML = h;
 }
 
@@ -1222,7 +1269,7 @@ function tipHtml(a) {
     item('o', 2, 'ผู้ประกอบการโอทอป', o.total == null ? 'รอข้อมูล' : fmt(o.total), o.total == null ? '' : 'ราย', OTOP.asof && 'ข้อมูล ณ ' + OTOP.asof);
   if (c) h += item('c', 3, 'ศูนย์เรียนรู้โคก\u00A0หนอง\u00A0นา', centers(c) == null ? 'รอข้อมูล' : fmt(centers(c)), centers(c) == null ? '' : 'ศูนย์', 'งบเงินกู้ ' + fmt(c.loan || 0) + ' งบกรม ' + fmt(c.dept || 0),
     '<dl>' + cddRows(c).map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>');
-  if (isP) { var w = WOMEN[a.id]; h += item('w', 4, 'สมาชิก', fmt(w.m), 'คน/องค์กร', fmt(w.j) + ' โครงการ' + (w.b1 == null ? '' : ' ' + WOMEN_MONEY1 + ' ' + mil(w.b1) + ' ล้านบาท')); }
+  if (isP) { var w = WOMEN[a.id]; h += item('w', 4, 'สมาชิก', fmt(w.m), 'คน/องค์กร', fmt(w.j) + ' โครงการ' + (w.b1 == null ? '' : ' ' + WOMEN_MONEY1 + ' ' + mil(w.b1) + ' ล้านบาท')) + '<li class="m"><i>5</i><div><em>' + MNAME + '</em><b>' + fmt(MOTHER[a.id]) + '</b> ' + esc(MOTHER_UNIT) + '</div></li>'; }
   return h + '</ol><p>คลิกเพื่อดูรายละเอียด</p>';
 }
 function place(x, y) {
@@ -1243,7 +1290,7 @@ function bind(g, a) {
   g.addEventListener('click', open);
   g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
 }
-function say(a) { var s = knnStat(a), o = otopStat(a), c = a.a && CDD ? centers(CDD.p[a.id]) : null; return a.n + ' โคก หนอง นา ' + (s.total == null ? (s.provOnly ? 'มีเฉพาะยอดจังหวัด' : 'รอข้อมูล') : s.none ? 'ไม่มีรายการ' : fmt(s.total) + ' แปลง') + ' โอทอป ' + (o.total == null ? 'รอข้อมูล' : fmt(o.total) + ' ราย') + (c == null ? '' : ' ศูนย์เรียนรู้ ' + fmt(c) + ' ศูนย์') + (a.a ? ' สมาชิก' + WNAME + ' ' + fmt(WOMEN[a.id].m) + ' คน/องค์กร' : ''); }
+function say(a) { var s = knnStat(a), o = otopStat(a), c = a.a && CDD ? centers(CDD.p[a.id]) : null; return a.n + ' โคก หนอง นา ' + (s.total == null ? (s.provOnly ? 'มีเฉพาะยอดจังหวัด' : 'รอข้อมูล') : s.none ? 'ไม่มีรายการ' : fmt(s.total) + ' แปลง') + ' โอทอป ' + (o.total == null ? 'รอข้อมูล' : fmt(o.total) + ' ราย') + (c == null ? '' : ' ศูนย์เรียนรู้ ' + fmt(c) + ' ศูนย์') + (a.a ? ' สมาชิก' + WNAME + ' ' + fmt(WOMEN[a.id].m) + ' คน/องค์กร ' + MNAME + ' ' + fmt(MOTHER[a.id]) + ' ' + MOTHER_UNIT : ''); }
 function drawMap() {
   var gp = $('provs'), gd = $('dists');
   gp.textContent = gd.textContent = '';
@@ -1281,7 +1328,7 @@ function statsHtml(st, o, p) {
   if (st.fromReg) yr = 'นับจาก' + REGNAME;
   if (!yr) yr = st.provOnly ? 'มีเฉพาะยอดจังหวัด' : st.meta && st.meta.asof ? 'ข้อมูล ณ ' + st.meta.asof : '';
   var b = function (id, n, name, sub) { return '<button type="button" class="stat ' + id + '" data-theme="' + id + '" aria-pressed="' + (theme === id) + '"><b' + (/^[\d,]+$/.test(n) ? '' : ' class="word"') + '>' + n + '</b><span>' + name + '</span><small>' + esc(sub) + '</small></button>'; };
-  return '<div class="stats">' + b('knn', k, 'แปลงโคก\u00A0หนอง\u00A0นา', yr.replace('ปีงบประมาณ', 'ปีงบฯ')) + b('otop', o.total == null ? 'รอข้อมูล' : fmt(o.total), '<em>ผู้ประกอบการ</em><em>โอทอป</em>', OTOP.asof ? 'ณ ' + OTOP.asof : '') + womenTile() + '</div>';
+  return '<div class="stats">' + b('knn', k, 'แปลงโคก\u00A0หนอง\u00A0นา', yr.replace('ปีงบประมาณ', 'ปีงบฯ')) + b('otop', o.total == null ? 'รอข้อมูล' : fmt(o.total), '<em>ผู้ประกอบการ</em><em>โอทอป</em>', OTOP.asof ? 'ณ ' + OTOP.asof : '') + womenTile() + motherTile() + '</div>';
 }
 function cddBlock(c) {
   if (!c) return '';
@@ -1337,12 +1384,12 @@ function pubHtml(a, st) {
   return u ? '<div class="pubbox"><p>ยอดสะสมที่เผยแพร่ในข่าว <b>' + fmt(u.total) + '</b></p>' + (st.total > u.total ? '<p class="note">ต่ำกว่ายอดในทะเบียนข้างต้น</p>' : '') + metaHtml(u) + '</div>' : '';
 }
 function rowHtml(a) {
-  var k = knnStat(a), o = otopStat(a), wm = theme === 'women' && a.a, num2 = function (id, t, word) { return '<span class="n ' + id + (theme === id ? ' on' : '') + '">' + (t == null ? '<span aria-label="' + word + '">–</span>' : fmt(t)) + '</span>'; };
+  var k = knnStat(a), o = otopStat(a), wm = (theme === 'women' || theme === 'mother') && a.a, num2 = function (id, t, word) { return '<span class="n ' + id + (theme === id ? ' on' : '') + '">' + (t == null ? '<span aria-label="' + word + '">–</span>' : fmt(t)) + '</span>'; };
   return '<li><button type="button" class="row" data-id="' + a.id + '"><span class="sw" style="background:' + (a.a ? provColor(a) : swatch(statOf(a), SC)) + '"></span><span>' + esc(a.n) + (k.part ? '<small>โคก หนอง นา มีข้อมูล ' + k.have + ' จาก ' + a.a.length + ' อำเภอ</small>' : '') + '</span>' +
-    num2('knn', k.none ? null : k.total, k.none ? 'ไม่มีรายการ' : 'รอข้อมูล') + (wm ? num2('women', WOMEN[a.id].m, '') : num2('otop', o.total, 'รอข้อมูล')) + '</button></li>';
+    num2('knn', k.none ? null : k.total, k.none ? 'ไม่มีรายการ' : 'รอข้อมูล') + (wm ? num2(theme, statOf(a).total, '') : num2('otop', o.total, 'รอข้อมูล')) + '</button></li>';
 }
 function listHtml(arr) {
-  return '<div class="rowhead" aria-hidden="true"><span></span><span></span><span class="' + (theme === 'knn' ? 'on' : '') + '">แปลง</span><span class="' + (theme === 'otop' || (theme === 'women' && arr[0].a) ? 'on' : '') + '">' + (theme === 'women' && arr[0].a ? 'สมาชิกฯ' : 'โอทอป') + '</span></div><ul class="rows">' + arr.map(rowHtml).join('') + '</ul>';
+  return '<div class="rowhead" aria-hidden="true"><span></span><span></span><span class="' + (theme === 'knn' ? 'on' : '') + '">แปลง</span><span class="' + (theme === 'otop' || ((theme === 'women' || theme === 'mother') && arr[0].a) ? 'on' : '') + '">' + (theme === 'women' && arr[0].a ? 'สมาชิกฯ' : theme === 'mother' && arr[0].a ? 'กองทุนแม่' : 'โอทอป') + '</span></div><ul class="rows">' + arr.map(rowHtml).join('') + '</ul>';
 }
 function bindRows() {
   document.querySelectorAll('.row').forEach(function (r) {
@@ -1367,8 +1414,8 @@ function panel(keep) {
     o = { total: OTOP.all ? OTOP.all.n : MAP.p.reduce(function (n, p) { return n + OTOP.p[p.id].n; }, 0) };
     H.innerHTML = '<h1><span>โคก\u00A0หนอง\u00A0นา และโอทอป</span> <span>ภาคเหนือตอนบน</span></h1>' + statsHtml(sum, o) + (full.length < 8 ? '<p class="note">ยอดแปลงมาจาก ' + full.length + ' ใน 8 จังหวัด</p>' : '') +
       lead(matchMedia('(hover: hover)').matches ? 'วางเมาส์บนจังหวัดดูยอด คลิกดูรายละเอียด' : 'แตะจังหวัดเพื่อดูรายละเอียด');
-    L.innerHTML = listHtml(MAP.p) + '<details id="more"><summary>ภาพรวม 8 จังหวัด</summary>' + (theme === 'women' ? womenTable() : theme === 'otop' ? otopHtml(OTOP.all, 'all') : allReg ? yearsHtml(sum.years) + '<p class="note">ยังไม่รวมปีและงบประมาณอื่นที่ไม่ได้ระบุไว้ข้างต้น</p>' : '<p class="note">ยอดแปลงรายจังหวัดจาก' + esc(KNN.title || 'ฐานข้อมูลโคก หนอง นา') + ' คลิกจังหวัดเพื่อดูจำนวนแปลงรายอำเภอจาก' + REGNAME + '</p>') + '</details>' + (theme === 'women' ? '' : '<details id="women" class="srcbox"><summary>' + WNAME + ' 8 จังหวัด</summary>' + womenTable() + '</details>') + cddTable();
-    $('legendD').innerHTML = $('legendM').innerHTML = '<p>ตัวเลขใต้ชื่อจังหวัดคือจำนวน' + (theme === 'women' ? 'สมาชิก' + WNAME + ' (คน/องค์กร)' : theme === 'otop' ? 'ผู้ประกอบการโอทอป (ราย)' : 'แปลงโคก\u00A0หนอง\u00A0นา') + '</p><p class="cap">สีของแต่ละจังหวัดมาจากธงประจำจังหวัด</p>';
+    L.innerHTML = listHtml(MAP.p) + '<details id="more"><summary>ภาพรวม 8 จังหวัด</summary>' + (theme === 'mother' ? motherBars() : theme === 'women' ? womenTable() : theme === 'otop' ? otopHtml(OTOP.all, 'all') : allReg ? yearsHtml(sum.years) + '<p class="note">ยังไม่รวมปีและงบประมาณอื่นที่ไม่ได้ระบุไว้ข้างต้น</p>' : '<p class="note">ยอดแปลงรายจังหวัดจาก' + esc(KNN.title || 'ฐานข้อมูลโคก หนอง นา') + ' คลิกจังหวัดเพื่อดูจำนวนแปลงรายอำเภอจาก' + REGNAME + '</p>') + '</details>' + (theme === 'women' ? '' : '<details id="women" class="srcbox"><summary>' + WNAME + ' 8 จังหวัด</summary>' + womenTable() + '</details>') + (theme === 'mother' ? '' : '<details id="mother" class="srcbox"><summary>' + MNAME + ' 8 จังหวัด</summary>' + motherBars() + '</details>') + cddTable();
+    $('legendD').innerHTML = $('legendM').innerHTML = '<p>ตัวเลขใต้ชื่อจังหวัดคือจำนวน' + (theme === 'mother' ? MNAME + ' (' + esc(MOTHER_UNIT) + ')' : theme === 'women' ? 'สมาชิก' + WNAME + ' (คน/องค์กร)' : theme === 'otop' ? 'ผู้ประกอบการโอทอป (ราย)' : 'แปลงโคก\u00A0หนอง\u00A0นา') + '</p><p class="cap">สีของแต่ละจังหวัดมาจากธงประจำจังหวัด</p>';
   } else if (!cur.d) {
     var p = P[cur.p], ds = p.a.slice();
     st = provStat(p.id); o = otopStat(p);
@@ -1377,7 +1424,8 @@ function panel(keep) {
     var val = function (a) { var t = statOf(a); return t.total == null ? -1 : t.total; };
     ds.sort(function (x, y) { return val(y) - val(x) || x.id - y.id; });
     var wb = womenBlock(WOMEN[p.id], 'จังหวัด' + p.n);
-    if (theme === 'women') h = wb;
+    if (theme === 'mother') h = motherBlock(p);
+    else if (theme === 'women') h = wb;
     else if (theme === 'otop') h = otopHtml(o.o, 'prov');
     else {
       h = (st.years && yearList(st).some(Boolean) ? yearsHtml(st.years) : typesHtml(st)) + (st.meta && st.meta.note ? metaHtml(st.meta) : '') + pubHtml(p, st);
@@ -1386,7 +1434,7 @@ function panel(keep) {
     }
     var rs = !Object.keys(data[p.id].d).length && regSum(p);
     var only = (st.years || []).filter(function (b) { return b.prov; }), py = yearsOf(st.plots);
-    h += cddBlock(CDD && CDD.p[p.id]) + (theme === 'women' ? '' : wb);
+    h += cddBlock(CDD && CDD.p[p.id]) + (theme === 'women' ? '' : wb) + (theme === 'mother' ? '' : motherBlock(p));
     h += '<h3 class="sub">รายอำเภอ ' + p.a.length + ' อำเภอ</h3>';
     if (only.length) h += '<p class="note" style="margin:0 0 10px">ช่องแปลงเป็นยอด' + esc(py || 'รายอำเภอ') + ' ยังไม่รวม' + esc(yearLabel(only.map(function (b) { return b.y; }))) + ' ซึ่งมียอดเฉพาะระดับจังหวัด</p>';
     if (rs) h += '<p class="note" style="margin:0 0 10px">รายอำเภอนับจาก' + REGNAME + ' รวม ' + fmt(rs) + ' แปลง ใน ' + st.have + ' อำเภอ เป็นข้อมูลคนละชุดกับยอดจังหวัด ' + fmt(st.total) + ' แปลง ตัวเลขจึงไม่เท่ากัน ช่องที่เป็นขีดคือไม่มีรายการในทะเบียน</p>';
@@ -1395,7 +1443,8 @@ function panel(keep) {
   } else {
     var a = D[cur.d]; st = distStat(a.id); o = otopStat(a);
     H.innerHTML = '<button type="button" class="back" data-to="#/' + a.p.id + '">กลับไปจังหวัด' + esc(a.p.n) + '</button><h2>อำเภอ' + esc(a.n) + '</h2>' + statsHtml(st, o, a.p);
-    if (theme === 'women') h = womenBlock(WOMEN[a.p.id], 'จังหวัด' + a.p.n);
+    if (theme === 'mother') h = motherBlock(a.p);
+    else if (theme === 'women') h = womenBlock(WOMEN[a.p.id], 'จังหวัด' + a.p.n);
     else if (theme === 'otop') h = otopHtml(o.o, 'dist');
     else {
       var miss = (provStat(a.p.id).years || []).filter(function (b) { return b.prov; }).map(function (b) { return b.y; }), pl = st.box ? st.box.plots : [];
@@ -1512,6 +1561,7 @@ function openInfo(k) {
   var x = INFO[k];
   $('infoBody').innerHTML = '<h2 id="infoT">' + esc(x.t) + '</h2><p class="lead">' + esc(x.p) + '</p>' +
     (x.li.length ? '<h3>ข้อมูลเบื้องต้น</h3><ul>' + x.li.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
+    (k === 'fund' ? '<h3>จำนวน' + MNAME + ' ภาคเหนือตอนบน</h3>' + motherBars() : '') +
     (k === 'women' ? '<h3>ข้อมูลรายจังหวัด ภาคเหนือตอนบน</h3>' + womenTable() : '') +
     '<p class="soon">ศูนย์ฯ กำลังจัดทำหน้าข้อมูลฉบับเต็มของหัวข้อนี้ และจะเชื่อมลิงก์จากแถบนี้ภายหลัง สอบถามเพิ่มเติม โทร <span style="white-space:nowrap">054-829768</span></p>';
   $('info').showModal();
@@ -1539,7 +1589,7 @@ function fbDistricts() {
 function fbFollow() {   // ตั้งจังหวัดและอำเภอตามหน้าที่เปิดอยู่ จนกว่าผู้ใช้จะเลือกเอง
   if (fbTouched) return;
   $('fbProv').value = cur.p || ''; fbDistricts(); $('fbDist').value = cur.d || '';
-  $('fbTopic').selectedIndex = theme === 'women' ? 3 : theme === 'otop' ? 1 : 0;
+  $('fbTopic').selectedIndex = theme === 'mother' ? 4 : theme === 'women' ? 3 : theme === 'otop' ? 1 : 0;
 }
 $('fbProv').innerHTML += MAP.p.map(function (p) { return '<option value="' + p.id + '">' + esc(p.n) + '</option>'; }).join('');
 ['fbProv', 'fbDist', 'fbTopic'].forEach(function (id) { $(id).addEventListener('change', function () { fbTouched = true; if (id === 'fbProv') fbDistricts(); }); });
@@ -1554,7 +1604,7 @@ $('fbForm').onsubmit = function (e) {
   try { wait = 30000 - (Date.now() - (+localStorage.getItem(K) || 0)); } catch (err) {}
   if (wait > 0) { fbStatus('เพิ่งส่งไปเมื่อสักครู่ ส่งได้อีกครั้งใน ' + Math.ceil(wait / 1000) + ' วินาที', 'bad'); return; }
   var p = P[$('fbProv').value], d = D[$('fbDist').value];
-  var body = { action: 'feedback', province: p ? p.n : '', district: d ? d.n : '', topic: $('fbTopic').value, message: msg, name: $('fbName').value.trim(), contact: $('fbContact').value.trim(), website: $('fbHp').value, page: (location.hash || '#/') + ' v19' };
+  var body = { action: 'feedback', province: p ? p.n : '', district: d ? d.n : '', topic: $('fbTopic').value, message: msg, name: $('fbName').value.trim(), contact: $('fbContact').value.trim(), website: $('fbHp').value, page: (location.hash || '#/') + ' v20' };
   $('fbSend').disabled = true; fbStatus('กำลังส่ง', '');
   getJson(fbLink, { method: 'POST', body: JSON.stringify(body) }, 20000).then(function (j) {
     if (!j.ok) throw new Error(j.error || 'ส่งไม่สำเร็จ');
@@ -1579,6 +1629,17 @@ function loadOtop() {
     otopState('อ่านจากชีตแล้ว ' + fmt(o.all ? o.all.n : 0) + ' ราย ' + Object.keys(o.d).length + ' อำเภอ ข้อมูล ณ ' + o.asof);
     if (!same) rerender(true);
   }).catch(function (e) { otopState('อ่านจากชีตไม่ได้ ใช้ชุดที่ฝังไว้ ณ ' + OTOP.asof + ' (' + e.message + ')', true); });
+}
+function loadMother() {
+  var say = function (t, bad) { if (!ADMIN) return; $('mmsg').textContent = MNAME + ': ' + t; $('mmsg').className = bad ? 'msg bad' : 'msg'; };
+  if (!MOTHER_URL) return say('ใช้ชุดที่ฝังไว้');
+  fetch(MOTHER_URL).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (t) {
+    var m = parseMother(t);
+    if (!m) throw new Error('ไม่พบจำนวนกองทุน หรือไม่ครบ 8 จังหวัด');
+    var same = JSON.stringify(m) === JSON.stringify(MOTHER);
+    MOTHER = m; say('อ่านจากชีตแล้ว ครบ 8 จังหวัด');
+    if (!same) rerender(true);
+  }).catch(function (e) { say('อ่านจากชีตไม่ได้ ใช้ชุดที่ฝังไว้ (' + e.message + ')', true); });
 }
 function loadWomen() {
   var say = function (t, bad) { if (!ADMIN) return; $('wmsg').textContent = WNAME + ': ' + t; $('wmsg').className = bad ? 'msg bad' : 'msg'; };
@@ -1683,6 +1744,7 @@ loadKnn();
 loadOtop();
 loadCdd();
 loadWomen();
+loadMother();
 countViews();
 if (document.fonts) document.fonts.ready.then(function () { labels(); });
 })();
