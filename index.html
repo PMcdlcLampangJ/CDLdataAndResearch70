@@ -27,6 +27,8 @@
 
    7) จำนวนแปลงรายอำเภอ ฝังไว้ที่ id="distSnap" เฉพาะยอดรวมรายอำเภอและตำบล ไม่มีชื่อบุคคล
       ชีตต้นทางมีชื่อ-สกุลผู้เข้าร่วมโครงการ จึงห้ามนำลิงก์ชีตนั้นมาใส่ในไฟล์นี้
+
+   8) PROV_COLORS  สีของแต่ละจังหวัดบนแผนที่หน้าแรก อ้างอิงธงประจำจังหวัด เปลี่ยนรหัสสีได้
    ============================================================ */
 var MENU_LINKS = {
   otop:   'https://pmcdlclampangj.github.io/OTOPonestopservice/',   // 1 OTOP One Stop Service
@@ -34,6 +36,17 @@ var MENU_LINKS = {
   strong: '',   // 3 เสริมสร้างความเข้มแข็งชุมชนและเศรษฐกิจพอเพียง
   info:   '',   // 4 ขับเคลื่อนสารสนเทศเพื่อการพัฒนาชุมชน
   women:  ''    // 5 กองทุนพัฒนาบทบาทสตรี
+};
+
+var PROV_COLORS = {
+  'ลำปาง':      '#17946B',   // เขียวมรกต
+  'ลำพูน':      '#A6D9F0',   // ฟ้าอ่อน
+  'เชียงใหม่':   '#3F93CF',   // ฟ้า
+  'แม่ฮ่องสอน':  '#99643F',   // น้ำตาล (ธงน้ำตาล-ฟ้า)
+  'แพร่':       '#D4493F',   // แดง (ธงเขียว-แดง)
+  'น่าน':       '#F3C433',   // เหลือง (ธงม่วง-เหลือง)
+  'พะเยา':      '#D1478F',   // บานเย็น
+  'เชียงราย':    '#8059B3'    // ม่วง (ธงฟ้า-ม่วง)
 };
 
 var FEEDBACK_URL = 'https://script.google.com/macros/s/AKfycbxU0g1aEQvGoy0UACosJz4goSf1Yq5wmxgYxjoodIbt21pK8HYvIuCpVPDUe-C0R8EO/exec';
@@ -237,6 +250,7 @@ dl.types dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-spa
 .away{opacity:.28}
 .away:hover{opacity:.5}
 #raise,#labels{pointer-events:none}
+.legend .cap{font-weight:400;margin-top:2px}
 #raise .side{fill:var(--soil);stroke:var(--soil);stroke-width:1.5}
 #raise .up{stroke:#fff;stroke-width:2}
 #labels text{font-family:var(--body);font-weight:600;fill:var(--ink);text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:var(--paper);stroke-linejoin:round;stroke-opacity:.92}
@@ -431,7 +445,7 @@ code{font-size:.94em;background:var(--mist);padding:1px 5px;border-radius:4px;ov
 </section>
 
 <footer>
-  <p><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><br>เลขที่ 83 หมู่ 10 ถนนลำปาง–เชียงใหม่ ตำบลปงแสนทอง อำเภอเมืองลำปาง จังหวัดลำปาง 52100<br>โทรศัพท์ <a href="tel:054829768">054-829768</a> เว็บไซต์ <a href="https://training-lampang.cdd.go.th">training-lampang.cdd.go.th</a><br>เวอร์ชัน 17 ปรับปรุง 22 ธ.ค. 2569</p>
+  <p><b>ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</b><br>เลขที่ 83 หมู่ 10 ถนนลำปาง–เชียงใหม่ ตำบลปงแสนทอง อำเภอเมืองลำปาง จังหวัดลำปาง 52100<br>โทรศัพท์ <a href="tel:054829768">054-829768</a> เว็บไซต์ <a href="https://training-lampang.cdd.go.th">training-lampang.cdd.go.th</a><br>เวอร์ชัน 18 ปรับปรุง 22 ธ.ค. 2569</p>
   <p>CLM คือพื้นที่เรียนรู้ชุมชนต้นแบบระดับตำบล ขนาด 10–15 ไร่ ส่วน HLM คือพื้นที่ครัวเรือนต้นแบบ ขนาด 1 ไร่ หรือ 3 ไร่<br>ขอบเขตจังหวัดและอำเภอจาก <a href="https://github.com/chingchai/OpenGISData-Thailand">OpenGISData-Thailand</a> (CC BY 4.0) ปรับเส้นให้เรียบเพื่อแสดงผล ไม่ใช้อ้างอิงแนวเขต</p>
 </footer>
 
@@ -1052,6 +1066,7 @@ function scale(vals, fixed) {
   return { b: b, color: function (v) { if (!v) return '#EDF3E4'; var i = 0; while (i < 4 && v >= b[i]) i++; return ramp()[i]; } };
 }
 function bare(st) { return st.total == null || st.part || st.none; }
+function provColor(p) { return PROV_COLORS[p.n] || '#ACCB7B'; }
 function fillOf(st, sc) { return st.total == null ? 'url(#hNone)' : st.part ? 'url(#hPart)' : sc.color(st.total); }
 function swatch(st, sc) {
   var h = function (c, w) { return 'repeating-linear-gradient(45deg,' + c + ' 0 ' + w + 'px,#F5F9F6 ' + w + 'px 5px)'; };
@@ -1106,7 +1121,12 @@ function labels() {
   var arr = cur.p ? P[cur.p].a : MAP.p, px = cur.p ? (small ? 14 : 15) : (stage.clientWidth < 360 ? 12.5 : small ? 14 : 17);
   arr.slice().sort(function (a, b) { return (b.id === cur.d) - (a.id === cur.d) || b.r - a.r; }).forEach(function (a) {
     var t = el('text', { x: a.c[0], y: a.c[1], 'font-size': px * u, 'stroke-width': 4 * u });
-    t.textContent = a.n; g.appendChild(t);
+    t.textContent = a.n;
+    if (a.a) {
+      var v = statOf(a).total, n1 = el('tspan', { x: a.c[0], dy: '-.55em' }), n2 = el('tspan', { x: a.c[0], dy: '1.25em', 'class': 'num', 'font-size': px * 1.08 * u });
+      n1.textContent = a.n; n2.textContent = v == null ? 'รอข้อมูล' : fmt(v); t.textContent = ''; t.appendChild(n1); t.appendChild(n2);
+    }
+    g.appendChild(t);
     var b = t.getBBox(), m = 1 * u;
     if (taken.some(function (o) { return b.x < o.x + o.width + m && o.x < b.x + b.width + m && b.y + b.height * .18 < o.y + o.height * .82 && o.y + o.height * .18 < b.y + b.height * .82; })) t.remove();
     else taken.push(b);
@@ -1119,7 +1139,7 @@ function raise(a) {
   if (!a) return;
   var u = unit(), hgt = 9 * u, isP = !!a.a;
   for (var i = 0; i < 5; i++) g.appendChild(el('path', { d: a.d, 'class': 'side', transform: 'translate(0 ' + (-hgt * i / 5) + ')' }));
-  var up = el('g', { transform: 'translate(0 ' + (-hgt) + ')' }, [el('path', { d: a.d, 'class': 'up', fill: fillOf(statOf(a), isP ? scaleProv() : SC) })]);
+  var up = el('g', { transform: 'translate(0 ' + (-hgt) + ')' }, [el('path', { d: a.d, 'class': 'up', fill: isP ? provColor(a) : fillOf(statOf(a), SC) })]);
   if (isP) { up.setAttribute('class', bare(statOf(a)) ? 'area bare' : 'area'); up.appendChild(el('path', { d: a.a.map(function (x) { return x.d; }).join(''), 'class': 'bund' })); }
   g.appendChild(up);
 }
@@ -1163,12 +1183,12 @@ function bind(g, a) {
 }
 function say(a) { var s = knnStat(a), o = otopStat(a), c = a.a && CDD ? centers(CDD.p[a.id]) : null; return a.n + ' โคก หนอง นา ' + (s.total == null ? (s.provOnly ? 'มีเฉพาะยอดจังหวัด' : 'รอข้อมูล') : s.none ? 'ไม่มีรายการ' : fmt(s.total) + ' แปลง') + ' โอทอป ' + (o.total == null ? 'รอข้อมูล' : fmt(o.total) + ' ราย') + (c == null ? '' : ' ศูนย์เรียนรู้ ' + fmt(c) + ' ศูนย์'); }
 function drawMap() {
-  var gp = $('provs'), gd = $('dists'), sp = scaleProv();
+  var gp = $('provs'), gd = $('dists');
   gp.textContent = gd.textContent = '';
   MAP.p.forEach(function (p) {
     if (p.id === cur.p) return;
     var g = el('g', { 'class': 'area' + (cur.p ? ' away' : '') + (bare(statOf(p)) ? ' bare' : ''), tabindex: cur.p ? -1 : 0, role: 'link', 'aria-label': say(p) }, [
-      el('path', { d: p.d, 'class': 'f', fill: fillOf(statOf(p), sp) }),
+      el('path', { d: p.d, 'class': 'f', fill: provColor(p) }),
       el('path', { d: p.a.map(function (a) { return a.d; }).join(''), 'class': 'bund' })]);
     bind(g, p); gp.appendChild(g);
   });
@@ -1251,7 +1271,7 @@ function pubHtml(a, st) {
 }
 function rowHtml(a) {
   var k = knnStat(a), o = otopStat(a), num2 = function (id, t, word) { return '<span class="n ' + id + (theme === id ? ' on' : '') + '">' + (t == null ? '<span aria-label="' + word + '">–</span>' : fmt(t)) + '</span>'; };
-  return '<li><button type="button" class="row" data-id="' + a.id + '"><span class="sw" style="background:' + swatch(statOf(a), SC) + '"></span><span>' + esc(a.n) + (k.part ? '<small>โคก หนอง นา มีข้อมูล ' + k.have + ' จาก ' + a.a.length + ' อำเภอ</small>' : '') + '</span>' +
+  return '<li><button type="button" class="row" data-id="' + a.id + '"><span class="sw" style="background:' + (a.a ? provColor(a) : swatch(statOf(a), SC)) + '"></span><span>' + esc(a.n) + (k.part ? '<small>โคก หนอง นา มีข้อมูล ' + k.have + ' จาก ' + a.a.length + ' อำเภอ</small>' : '') + '</span>' +
     num2('knn', k.none ? null : k.total, k.none ? 'ไม่มีรายการ' : 'รอข้อมูล') + num2('otop', o.total, 'รอข้อมูล') + '</button></li>';
 }
 function listHtml(arr) {
@@ -1281,7 +1301,7 @@ function panel(keep) {
     H.innerHTML = '<h1><span>โคก\u00A0หนอง\u00A0นา และโอทอป</span> <span>ภาคเหนือตอนบน</span></h1>' + statsHtml(sum, o) + (full.length < 8 ? '<p class="note">ยอดแปลงมาจาก ' + full.length + ' ใน 8 จังหวัด</p>' : '') +
       lead(matchMedia('(hover: hover)').matches ? 'วางเมาส์บนจังหวัดเพื่อดูยอด คลิกเพื่อดูรายละเอียด' : 'แตะจังหวัดเพื่อดูรายละเอียด');
     L.innerHTML = listHtml(MAP.p) + '<details id="more"><summary>ภาพรวม 8 จังหวัด</summary>' + (theme === 'otop' ? otopHtml(OTOP.all, 'all') : allReg ? yearsHtml(sum.years) + '<p class="note">ยังไม่รวมปีและงบประมาณอื่นที่ไม่ได้ระบุไว้ข้างต้น</p>' : '<p class="note">ยอดแปลงรายจังหวัดจาก' + esc(KNN.title || 'ฐานข้อมูลโคก หนอง นา') + ' คลิกจังหวัดเพื่อดูจำนวนแปลงรายอำเภอจาก' + REGNAME + '</p>') + '</details>' + cddTable();
-    legend(SC, MAP.p.map(statOf));
+    $('legendD').innerHTML = $('legendM').innerHTML = '<p>ตัวเลขใต้ชื่อจังหวัดคือจำนวน' + (theme === 'otop' ? 'ผู้ประกอบการโอทอป (ราย)' : 'แปลงโคก\u00A0หนอง\u00A0นา') + '</p><p class="cap">สีของแต่ละจังหวัดมาจากธงประจำจังหวัด</p>';
   } else if (!cur.d) {
     var p = P[cur.p], ds = p.a.slice();
     st = provStat(p.id); o = otopStat(p);
@@ -1463,7 +1483,7 @@ $('fbForm').onsubmit = function (e) {
   try { wait = 30000 - (Date.now() - (+localStorage.getItem(K) || 0)); } catch (err) {}
   if (wait > 0) { fbStatus('เพิ่งส่งไปเมื่อสักครู่ ส่งได้อีกครั้งใน ' + Math.ceil(wait / 1000) + ' วินาที', 'bad'); return; }
   var p = P[$('fbProv').value], d = D[$('fbDist').value];
-  var body = { action: 'feedback', province: p ? p.n : '', district: d ? d.n : '', topic: $('fbTopic').value, message: msg, name: $('fbName').value.trim(), contact: $('fbContact').value.trim(), website: $('fbHp').value, page: (location.hash || '#/') + ' v17' };
+  var body = { action: 'feedback', province: p ? p.n : '', district: d ? d.n : '', topic: $('fbTopic').value, message: msg, name: $('fbName').value.trim(), contact: $('fbContact').value.trim(), website: $('fbHp').value, page: (location.hash || '#/') + ' v18' };
   $('fbSend').disabled = true; fbStatus('กำลังส่ง', '');
   getJson(fbLink, { method: 'POST', body: JSON.stringify(body) }, 20000).then(function (j) {
     if (!j.ok) throw new Error(j.error || 'ส่งไม่สำเร็จ');
